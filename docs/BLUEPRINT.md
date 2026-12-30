@@ -45,3 +45,23 @@ hewan lucu, data/perbandingan kota dan harga.
 3. Wadah pertama: satu paket tujuan tersambung, anti-dobel per tujuan.
 4. Uji tayang privat: terima/tolak dari HP, belum publik.
 5. Hidupkan jadwal otomatis + laporan + papan kuota layanan gratis.
+
+## Pelajaran dari v8 (30 Des 2026)
+
+### Buffer gratis terbatas
+Paket gratis Buffer hanya 3 channel dan 10 antrean per channel, jadi tidak
+cukup menjadi jalur posting semua paket. Keputusan: posting langsung lewat
+API resmi YouTube/Facebook/Instagram dari GitHub Actions sebagai jalur utama;
+Buffer hanya jembatan TikTok untuk paket prioritas. Antrean sebenarnya tinggal
+di D1 kita; Buffer diisi ulang otomatis saat slotnya kosong. Paket lain
+menyusul setelah monetisasi, bukan dipaksa gratis sejak awal.
+
+### Penulis otomatis tidak bisa diandalkan
+Di v8, Gemini sebagai penulis utama menghasilkan banyak naskah jelek.
+Keputusan Saku: Gemini bukan penulis utama. Naskah bagus dibuat dan dikurasi
+berbatch (Muse + persetujuan chakil) lalu disimpan sebagai stok di gudang;
+Gemini hanya membantu variasi ide dan mengisi suara. Setiap naskah melewati
+gerbang mutu (hook, konflik, cliffhanger, angka/pelajaran, durasi kata)
+sebelum render; yang jelek dibuang sebelum membakar kuota. Stok siap tayang
+dijaga minimum 14 episode; bila stok bagus habis, produksi berhenti daripada
+menayangkan naskah jelek. Performa episode dipakai memilih tema berikutnya.
