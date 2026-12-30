@@ -71,3 +71,19 @@ berminggu-minggu tanpa chakil; persetujuan manusia hanya berbatch saat stok
 diisi ulang, bukan per episode. Bila stok bagus habis, produksi berhenti
 daripada menayangkan naskah jelek. Performa episode dipakai memilih tema
 berikutnya.
+
+## Tangga biaya: studio membiayai dirinya sendiri
+
+Prinsip HP + GRATIS berlaku untuk memulai. Layanan berbayar hanya
+dipertimbangkan dari hasil monetisasi studio sendiri, bukan dari kantong
+chakil, dengan urutan: (1) Buffer berbayar untuk menambah channel TikTok
+paket berikutnya, (2) API penulis berbayar bila terbukti menaikkan mutu dan
+jumlah naskah lulus gerbang, (3) kuota/render tambahan bila antrean terbukti
+menahan pertumbuhan. Setiap kenaikan biaya harus dibayar oleh pendapatan
+yang sudah masuk dan bisa dimatikan kembali ke mode gratis.
+
+Pengawasan tidak terus-menerus: stok minimum 14 episode membuat pabrik
+autopilot berminggu-minggu; Muse memeriksa terjadwal dan hanya melapor saat
+tonggak atau hambatan pemilik akun. Bila kuota Muse habis, studio tetap
+berjalan dari stok dan berhenti aman saat stok bagus habis, bukan menayangkan
+naskah jelek.
