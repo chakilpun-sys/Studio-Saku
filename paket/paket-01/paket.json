@@ -1,0 +1,23 @@
+{
+  "nama": "paket-01",
+  "judul": "Paket tujuan pertama",
+  "tujuan": [
+    {
+      "platform": "youtube",
+      "akun": "BELUM-DISAMBUNG"
+    },
+    {
+      "platform": "facebook",
+      "akun": "BELUM-DISAMBUNG"
+    },
+    {
+      "platform": "instagram",
+      "akun": "BELUM-DISAMBUNG"
+    },
+    {
+      "platform": "tiktok",
+      "akun": "BELUM-DISAMBUNG"
+    }
+  ],
+  "catatan": "Akun tujuan diisi saat penyambungan tahap 3. Secret per platform disimpan terpisah, tidak di repo ini."
+}
