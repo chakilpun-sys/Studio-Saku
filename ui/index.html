@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Saku</title>
+<style>
+  :root{
+    --krem:#fff7ea; --tinta:#22312e; --toska:#0f766e; --toska-gelap:#0b4f4a;
+    --oranye:#f97316; --kuning:#fbbf24; --kartu:#ffffff; --garis:#e7dcc8;
+    --redup:#64746f; --bahaya:#dc2626; --baik:#15803d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--krem);color:var(--tinta);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:92px}
+  header{background:linear-gradient(135deg,var(--toska-gelap),var(--toska));
+    color:#fff;padding:22px 18px 18px;border-radius:0 0 26px 26px}
+  header h1{margin:0;font-size:28px;letter-spacing:.2px}
+  header p{margin:6px 0 0;opacity:.88;font-size:14px}
+  .lencana{display:inline-block;background:var(--kuning);color:#422006;font-weight:700;
+    font-size:12px;padding:4px 10px;border-radius:999px;margin-top:12px}
+  main{padding:16px;display:grid;gap:14px;max-width:760px;margin:0 auto}
+  section{background:var(--kartu);border:1px solid var(--garis);border-radius:20px;padding:16px}
+  h2{margin:0 0 10px;font-size:17px}
+  .redup{color:var(--redup);font-size:13px}
+  .baris{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--garis)}
+  .baris:first-of-type{border-top:0}
+  .pil{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:var(--baik)}
+  .pil.tunggu{background:#fff7ed;color:#c2410c}
+  .pil.gagal{background:#fef2f2;color:var(--bahaya)}
+  .meter{height:10px;background:#f1e7d3;border-radius:999px;overflow:hidden;margin-top:6px}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--toska),var(--kuning))}
+  button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 16px;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--oranye);outline-offset:2px}
+  .utama{background:var(--oranye);color:#fff;width:100%}
+  .kedua{background:#e6f4f1;color:var(--toska-gelap)}
+  .tombol-dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .saklar{position:relative;width:54px;height:30px;flex:0 0 auto}
+  .saklar input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .saklar span{position:absolute;inset:0;background:#d6cdb8;border-radius:999px;transition:.15s}
+  .saklar span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;
+    background:#fff;border-radius:50%;transition:.15s}
+  .saklar input:checked + span{background:var(--toska)}
+  .saklar input:checked + span::after{transform:translateX(24px)}
+  .saklar input:focus-visible + span{outline:3px solid var(--oranye);outline-offset:2px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--garis);
+    display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  nav a{color:var(--redup);text-decoration:none;text-align:center;font-size:12px;font-weight:700;padding:8px 2px;border-radius:12px}
+  nav a[aria-current="page"]{color:var(--toska-gelap);background:#e6f4f1}
+  @media (prefers-color-scheme:dark){
+    :root{--krem:#14201d;--tinta:#f3ead8;--kartu:#1d2b27;--garis:#33463f;--redup:#a8b8b1}
+    nav{background:#1d2b27}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio Saku</h1>
+  <p>Pabrik video dari HP. Mesin dan wadah terpisah.</p>
+  <span class="lencana">HP + GRATIS</span>
+</header>
+<main>
+  <section aria-labelledby="hari-ini">
+    <h2 id="hari-ini">Hari ini</h2>
+    <div class="baris"><div><strong>Drama Uang — episode berikutnya</strong><div class="redup">Gaya drama-uang ke paket-01</div></div><span class="pil tunggu">Menunggu terima</span></div>
+    <div class="tombol-dua">
+      <button class="utama" type="button">Terima</button>
+      <button class="kedua" type="button">Tolak</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="tujuan">
+    <h2 id="tujuan">Status per tujuan</h2>
+    <div class="baris"><span>YouTube</span><span class="pil">Tayang</span></div>
+    <div class="baris"><span>Facebook</span><span class="pil">Tayang</span></div>
+    <div class="baris"><span>Instagram</span><span class="pil tunggu">Menunggu</span></div>
+    <div class="baris"><span>TikTok</span><span class="pil gagal">Gagal — bisa retry sendiri</span></div>
+  </section>
+
+  <section aria-labelledby="matriks">
+    <h2 id="matriks">Matriks gaya × paket</h2>
+    <div class="baris">
+      <div><strong>drama-uang → paket-01</strong><div class="redup">Pasangan aktif pertama</div></div>
+      <label class="saklar"><input type="checkbox" checked aria-label="Aktifkan drama-uang ke paket-01"><span></span></label>
+    </div>
+    <p class="redup">Gaya dan paket baru muncul di sini sebagai saklar, tanpa mengubah yang lain.</p>
+  </section>
+
+  <section aria-labelledby="kuota">
+    <h2 id="kuota">Papan kuota gratis</h2>
+    <div class="baris"><span>Gemini</span><strong>—</strong></div>
+    <div class="meter" aria-hidden="true"><i style="width:20%"></i></div>
+    <div class="baris"><span>GitHub Actions</span><strong>—</strong></div>
+    <div class="meter" aria-hidden="true"><i style="width:10%"></i></div>
+    <div class="baris"><span>Buffer</span><strong>—</strong></div>
+    <div class="meter" aria-hidden="true"><i style="width:5%"></i></div>
+    <p class="redup">Angka terisi setelah layanan tersambung. Tujuannya: kelihatan sebelum habis.</p>
+  </section>
+</main>
+<nav aria-label="Utama">
+  <a href="#" aria-current="page">Hari ini</a>
+  <a href="#">Antrean</a>
+  <a href="#">Matriks</a>
+  <a href="#">Kuota</a>
+</nav>
+</body>
+</html>
