@@ -56,12 +56,18 @@ Buffer hanya jembatan TikTok untuk paket prioritas. Antrean sebenarnya tinggal
 di D1 kita; Buffer diisi ulang otomatis saat slotnya kosong. Paket lain
 menyusul setelah monetisasi, bukan dipaksa gratis sejak awal.
 
-### Penulis otomatis tidak bisa diandalkan
-Di v8, Gemini sebagai penulis utama menghasilkan banyak naskah jelek.
-Keputusan Saku: Gemini bukan penulis utama. Naskah bagus dibuat dan dikurasi
-berbatch (Muse + persetujuan chakil) lalu disimpan sebagai stok di gudang;
-Gemini hanya membantu variasi ide dan mengisi suara. Setiap naskah melewati
-gerbang mutu (hook, konflik, cliffhanger, angka/pelajaran, durasi kata)
-sebelum render; yang jelek dibuang sebelum membakar kuota. Stok siap tayang
-dijaga minimum 14 episode; bila stok bagus habis, produksi berhenti daripada
-menayangkan naskah jelek. Performa episode dipakai memilih tema berikutnya.
+### Penulis otomatis belum terbukti
+Di v8, Gemini sebagai penulis utama menghasilkan banyak naskah jelek dan
+penanganannya masih berjalan, belum final. Keputusan Saku bukan anti-Gemini,
+melainkan tidak percaya buta pada penulis mana pun: naskah dari sumber apa pun
+(Gemini, Muse, atau stok kurasi) harus melewati gerbang mutu (hook, konflik,
+cliffhanger, angka/pelajaran, durasi kata) sebelum render; yang jelek dibuang
+sebelum membakar kuota. Bila penanganan Gemini di v8 terbukti menghasilkan
+naskah bagus secara konsisten, pola itu diadopsi ke Saku.
+
+Autopilot tetap penuh untuk produksi, jadwal, dan posting. Stok naskah lulus
+mutu dijaga minimum 14 episode di gudang, sehingga pabrik berjalan sendiri
+berminggu-minggu tanpa chakil; persetujuan manusia hanya berbatch saat stok
+diisi ulang, bukan per episode. Bila stok bagus habis, produksi berhenti
+daripada menayangkan naskah jelek. Performa episode dipakai memilih tema
+berikutnya.
