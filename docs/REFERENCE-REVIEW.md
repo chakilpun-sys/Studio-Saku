@@ -4,7 +4,7 @@ Ditelaah read-only pada 2026-12-31 dari tautan dan gambar yang dikirim. Repo/ski
 
 ## Keputusan inti
 
-**Jangan ganti atau perluas proof sebelum adegan sederhana benar-benar dicoba di HP dan wajah/suaranya dinilai.** Preview HTML saat ini tetap simulasi avatar CSS + TTS yang bergantung pada perangkat, bukan render 3D, suara final, atau video hasil ekspor. Tidak menambah integrasi, dependency, secret, API, kuota, layanan hosting, maupun job otomatis.
+**Proof pertama terlalu sederhana dan belum terasa layak ditonton; pengguna sudah mengoreksi kualitasnya.** Karena itu satu iterasi visual terbatas dibuat: preview kini memakai ilustrasi SVG/CSS 2D, framing portrait, pencahayaan hangat/dingin, perpindahan close-up, dan reaction beat. Ini tetap simulasi browser, bukan render 3D, suara final, atau video hasil ekspor. TTS hanya ditawarkan untuk suara Indonesia yang browser tandai lokal; label itu bukan audit jaringan perangkat. Tidak menambah integrasi, dependency, secret, API, kuota, layanan hosting, maupun job otomatis.
 
 Prioritas evaluasi pengguna tetap: (1) dua tokoh terbaca sedang berhadapan, (2) wajah/ekspresi dan suara cocok, (3) dialog terasa wajar, (4) durasi 10–15 detik. Setelah itu baru satu iterasi terarah.
 
@@ -14,7 +14,7 @@ Gambar warung malam memberi arah artistik, bukan daftar fitur yang harus ditiru.
 
 1. **Kejelasan wajah dan blocking**: wajah terbaca pada layar HP dan arah pandang dua tokoh jelas. Ini lebih penting daripada detail lingkungan.
 2. **Cahaya dan warna**: mulai dari key light lembut dan satu-dua practical light; jaga warna kulit dan suasana tetap alami. Lakukan color grade sederhana hanya setelah ekspresi terbaca.
-3. **Reaksi dialog**: bila proof pertama lolos evaluasi, uji gerak idle yang sangat halus dan reaction beat kecil tepat setelah lawan bicara selesai. Jangan membuat sentuhan mesra atau tindakan romantis fisik; tokoh tetap siswa.
+3. **Reaksi dialog**: proof v2 sudah menguji idle sangat halus dan satu reaction beat setelah lawan bicara selesai; evaluasi dulu apakah gerak kecil itu terbaca alami. Jangan membuat sentuhan mesra atau tindakan romantis fisik; tokoh tetap siswa.
 4. **Kamera dan shot**: pertahankan framing stabil dulu. Variasi shot sederhana bisa diuji belakangan; camera orbit bukan kebutuhan untuk percakapan dua orang dan dapat mengganggu pembacaan wajah.
 5. **Efek material/lingkungan**: bump/roughness, pantulan air, volumetric steam, instance scattering, bloom, dan lighting flicker adalah backlog opsional paling akhir. Efek tersebut menambah kerja dan mudah mengalahkan wajah/dialog; flicker juga tidak cocok dijadikan default untuk suasana tenang.
 

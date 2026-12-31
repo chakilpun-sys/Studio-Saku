@@ -15,7 +15,7 @@ Untuk HP, gunakan satu berkas privat `scene-001-preview.html` di repo `Studio-Sa
 
 GitHub **tidak menjalankan HTML pada halaman file repo**: halaman file menampilkan source code; tautan Raw mengirimkannya sebagai `text/plain`. Itu sebabnya preview harus diunduh dan dibuka sebagai berkas `.html` lokal. Kami tidak mengaktifkan hosting/deployment publik.
 
-Preview hanya simulasi browser: avatar CSS sederhana dan TTS dari engine suara perangkat bila tersedia. Tidak ada render 3D atau ekspor video/audio. Pilih hanya suara yang diketahui tersedia offline; engine bawaan HP dapat memerlukan jaringan. Halaman tidak memanggil API.
+Preview terbaru adalah motion-comic ilustratif 2D dalam SVG/CSS mandiri: framing portrait, koridor hujan dengan cahaya dingin/hangat, close-up sederhana, dan beat reaksi. Dialog juga dirapikan. Ini tetap simulasi browser, bukan render 3D atau ekspor video/audio. Tombol suara hanya aktif untuk suara Indonesia yang browser tandai lokal; tanda itu bukan audit jaringan menyeluruh. Tidak ada aset eksternal atau pemanggilan API.
 
 ## Tes gratis
 
@@ -31,4 +31,4 @@ Nilai dulu adegan 10–15 detik di HP: apakah dua tokoh terasa berhadapan, dialo
 
 ## Referensi dan backlog
 
-Telaah read-only referensi yang dikirim, keputusan adopsi/penundaan, dan arah iterasi visual/motion dicatat di [`docs/REFERENCE-REVIEW.md`](docs/REFERENCE-REVIEW.md). Catatan itu tidak menambah dependency atau mengubah proof yang sedang menunggu evaluasi di HP.
+Telaah read-only referensi yang dikirim, keputusan adopsi/penundaan, dan arah iterasi visual/motion dicatat di [`docs/REFERENCE-REVIEW.md`](docs/REFERENCE-REVIEW.md). Catatan itu tidak menambah dependency, secret, API, atau layanan berbayar. Proof visual baru tetap menunggu penilaian akhir wajah/suara di HP sebelum perluasan.
