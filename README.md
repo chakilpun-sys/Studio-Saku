@@ -28,3 +28,7 @@ Hanya pustaka standar Python; tanpa dependency, API, atau kuota Today. Belum men
 ## Tahap berikutnya
 
 Nilai dulu adegan 10–15 detik di HP: apakah dua tokoh terasa berhadapan, dialog/intonasinya hidup, dan durasinya pas? Revisi wajah/suara sebelum memperluas. Gaya kedua baru boleh dimulai setelah gaya pertama mandiri selama **14 hari**. Tidak ada klaim tentang sisa kuota Today; jika bukti berikutnya perlu render/audio sungguhan atau akses baru, kebutuhan itu akan dilaporkan sebelum dilakukan.
+
+## Referensi dan backlog
+
+Telaah read-only referensi yang dikirim, keputusan adopsi/penundaan, dan arah iterasi visual/motion dicatat di [`docs/REFERENCE-REVIEW.md`](docs/REFERENCE-REVIEW.md). Catatan itu tidak menambah dependency atau mengubah proof yang sedang menunggu evaluasi di HP.
