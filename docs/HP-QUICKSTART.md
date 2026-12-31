@@ -1,16 +1,18 @@
-# Buka scene proof di HP (offline/local)
+# Coba proof adegan 3D di HP (lokal)
 
-Preview satu berkas ada di repo privat **Studio-Saku-Gudang**, path `season-01/scene-001-preview.html`. Berkas ini berisi snapshot scene 12 detik; sumber naskah kontraknya tetap `scene-001.json`.
+Satu berkas HTML mandiri berada di repo privat **Studio-Saku-Gudang**, `season-01/scene-001-preview.html`. Buka halaman file GitHub berikut di Chrome dan masuk ke akun yang berhak melihat repo privat:
+
+<https://github.com/chakilpun-sys/Studio-Saku-Gudang/blob/main/season-01/scene-001-preview.html>
 
 ## Langkah di Android
 
-1. Buka halaman file `season-01/scene-001-preview.html` di GitHub menggunakan Chrome dan login ke akun yang bisa melihat repo privat Gudang.
-2. Halaman file GitHub hanya menampilkan source, bukan menjalankan preview. Ketuk **Raw**. Jika browser menampilkan teks/kode, buka menu Chrome **⋮ → Download** (atau unduh file dari halaman GitHub) dan pastikan nama berkas berakhir `.html`.
-3. Buka aplikasi **Files/File Manager → Downloads**, ketuk `scene-001-preview.html`, lalu pilih Chrome. Jika Android bertanya, pilih buka dengan Chrome.
-4. Tekan **Putar adegan** untuk animasi teks 12 detik. Jika ada suara Indonesia yang browser tandai lokal, pilih satu pada daftar lalu tekan **Putar + suara lokal**. Atur suara Sari dan Bima secara terpisah; keduanya boleh memakai suara yang sama. Jika daftar kosong, mode teks tetap berjalan dan tombol suara nonaktif.
+1. Ketuk **Raw**. Jika Chrome menampilkan source/kode, buka menu **⋮ → Download** dan pastikan berkas berakhiran `.html`.
+2. Buka **Files/File Manager → Downloads**, ketuk `scene-001-preview.html`, lalu pilih Chrome.
+3. Tekan **Putar adegan 3D** untuk memainkan adegan 12 detik. Tombol caption berjalan tanpa suara.
+4. Untuk TTS, pilih suara Indonesia lokal yang tersedia untuk Sari dan Bima, lalu tekan **Putar + suara lokal**. Jika daftar kosong, mode tanpa suara tetap bisa diputar; jangan pasang layanan berbayar.
 
-## Apa yang diuji
+## Yang benar-benar diuji dan batasnya
 
-Preview v2 memakai ilustrasi SVG 2D, suasana koridor, framing portrait, perpindahan close-up, ekspresi ringan, dan beat reaksi. Mode tanpa suara berjalan 12 detik; TTS hanya ditawarkan bila browser menandai suara Indonesia sebagai lokal, tetapi label itu bukan audit jaringan menyeluruh. Di uji headless Chromium, suara lokal Indonesia tidak tersedia. Halaman tidak memanggil API, tidak memuat aset luar, dan tidak mengunggah atau mem-posting. Ini belum video/audio final atau render 3D. Suara dapat dipilih per tokoh; intonasi tetap bergantung pada TTS HP. File lokal tidak memerlukan hosting.
+Preview menggunakan geometri WebGL 3D prosedural dan dirender saat berjalan di browser, dengan cut kamera serta dialog/caption pada 0,5 s, 4,2 s, dan 8,3 s. Uji browser desktop otomatis menyelesaikan siklus 12 detik dan memeriksa ketiga dialog; perangkat uji tidak menyediakan suara Indonesia lokal. Itu bukan bukti performa atau ketersediaan suara pada HP. Adegan ini **bukan video MP4** dan belum setara karakter 3D produksi; evaluasi wajah/geraknya tetap perlu dilakukan di HP.
 
-Jika Chrome tetap menampilkan source setelah membuka file dari Downloads, atau tombol tidak bersuara, catat apa yang terjadi; jangan pasang aplikasi atau layanan berbayar. Preview GitHub Pages tidak diaktifkan karena halaman repo bukan pemutar dan proof belum perlu dipublikasikan.
+File tidak memakai aset, API, atau hosting eksternal; tidak ada video/audio yang diunggah atau diposting. Jika WebGL tidak tersedia, tombol tampilkan pesan dan scene tidak dapat diputar di browser tersebut.

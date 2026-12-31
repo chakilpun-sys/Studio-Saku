@@ -4,7 +4,7 @@ Ditelaah read-only pada 2026-12-31 dari tautan dan gambar yang dikirim. Repo/ski
 
 ## Keputusan inti
 
-**Proof pertama terlalu sederhana dan belum terasa layak ditonton; pengguna sudah mengoreksi kualitasnya.** Karena itu satu iterasi visual terbatas dibuat: preview kini memakai ilustrasi SVG/CSS 2D, framing portrait, pencahayaan hangat/dingin, perpindahan close-up, dan reaction beat. Ini tetap simulasi browser, bukan render 3D, suara final, atau video hasil ekspor. TTS hanya ditawarkan untuk suara Indonesia yang browser tandai lokal; label itu bukan audit jaringan perangkat. Tidak menambah integrasi, dependency, secret, API, kuota, layanan hosting, maupun job otomatis.
+**Proof SVG/CSS 2D yang dibuat sebelumnya adalah salah arah: brief awal memang meminta adegan 3D. Versi itu diganti dengan satu berkas WebGL 3D prosedural mandiri, memakai geometri lokal tanpa pustaka/aset eksternal, framing portrait, cut kamera dan reaksi sederhana. Ini real-time 3D di browser, tetapi bukan MP4 hasil render atau karakter 3D produksi. TTS hanya tersedia bila browser menyediakan suara Indonesia lokal; uji headless tidak menemukan suara lokal. Tidak ditambah API, secret, biaya, hosting, atau posting.**
 
 Prioritas evaluasi pengguna tetap: (1) dua tokoh terbaca sedang berhadapan, (2) wajah/ekspresi dan suara cocok, (3) dialog terasa wajar, (4) durasi 10–15 detik. Setelah itu baru satu iterasi terarah.
 
@@ -14,11 +14,11 @@ Gambar warung malam memberi arah artistik, bukan daftar fitur yang harus ditiru.
 
 1. **Kejelasan wajah dan blocking**: wajah terbaca pada layar HP dan arah pandang dua tokoh jelas. Ini lebih penting daripada detail lingkungan.
 2. **Cahaya dan warna**: mulai dari key light lembut dan satu-dua practical light; jaga warna kulit dan suasana tetap alami. Lakukan color grade sederhana hanya setelah ekspresi terbaca.
-3. **Reaksi dialog**: proof v2 sudah menguji idle sangat halus dan satu reaction beat setelah lawan bicara selesai; evaluasi dulu apakah gerak kecil itu terbaca alami. Jangan membuat sentuhan mesra atau tindakan romantis fisik; tokoh tetap siswa.
+3. **Reaksi dialog**: proof 3D kini memakai napas, kedipan, gerakan mulut/gestur, dan cut kamera sederhana; evaluasi di HP apakah gerak kecil itu terbaca alami. Jangan membuat sentuhan mesra atau tindakan romantis fisik; tokoh tetap siswa.
 4. **Kamera dan shot**: pertahankan framing stabil dulu. Variasi shot sederhana bisa diuji belakangan; camera orbit bukan kebutuhan untuk percakapan dua orang dan dapat mengganggu pembacaan wajah.
 5. **Efek material/lingkungan**: bump/roughness, pantulan air, volumetric steam, instance scattering, bloom, dan lighting flicker adalah backlog opsional paling akhir. Efek tersebut menambah kerja dan mudah mengalahkan wajah/dialog; flicker juga tidak cocok dijadikan default untuk suasana tenang.
 
-Tidak ada implementasi 3D yang ditambahkan pada proof ini. Daftar di atas adalah kriteria untuk percobaan bertahap, bukan spesifikasi renderer.
+Pernyataan historis pada telaah awal bahwa 3D belum ditambahkan sudah superseded: setelah pengguna menegaskan kembali brief 3D, proof mandiri WebGL ditambahkan pada `season-01/scene-001-preview.html` di repo Gudang. Daftar di atas tetap kriteria percobaan bertahap, bukan renderer produksi.
 
 ## Telaah sumber yang disebut
 
@@ -44,8 +44,8 @@ Tidak ada implementasi 3D yang ditambahkan pada proof ini. Daftar di atas adalah
 
 ## Gerbang berikutnya
 
-1. Pengguna dapat membuka preview lokal dan benar-benar mendengar suara yang tersedia di HP.
-2. Pengguna menilai wajah/ekspresi dan suara; revisi proof berdasarkan masukan sebelum membangun renderer.
+1. Pengguna dapat membuka preview 3D lokal dan menilai suara yang tersedia di HP; suara mungkin tidak ada.
+2. Pengguna menilai wajah/ekspresi, gerak, dan suara; revisi proof berdasarkan masukan sebelum memperluas ke renderer/produksi.
 3. Jika perlu bukti audiovisual nyata, cari jalur lokal/gratis yang sesuai penggunaan HP dan laporkan kebutuhan akses/kuota sebelum memakai layanan baru. Jangan menganggap kuota gratis Today mencukupi.
 4. Gaya kedua tetap tertunda sampai gaya pertama mandiri 14 hari. Jangan membuat posting atau mengubah kontrak naskah maupun video+caption.
 
