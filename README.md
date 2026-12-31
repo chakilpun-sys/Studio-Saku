@@ -11,28 +11,20 @@ Status: **proof-of-concept**. Repo ini memulai jalur bukti kecil, bukan mesin pr
 
 ## Proof saat ini
 
-`preview/scene-player.html` adalah **simulasi browser lokal**: menampilkan dua avatar ilustratif yang saling berhadapan, menjalankan cue berdurasi 10–15 detik, dan memakai text-to-speech bawaan perangkat bila tersedia. Ini **bukan** render 3D, bukan berkas video/audio, dan tidak memanggil layanan online. Pilihan serta mutu suara bergantung pada suara lokal browser; wajahnya masih placeholder.
+Untuk HP, gunakan satu berkas privat `scene-001-preview.html` di repo `Studio-Saku-Gudang/season-01/`. Berkas ini memuat snapshot adegan proof, jadi tidak perlu memilih JSON terpisah. Unduh berkas lalu buka lokal di Chrome; panduan langkah demi langkah ada di `docs/HP-QUICKSTART.md`.
 
-Naskah adegan cerita yang sesungguhnya dan peta season berada di repo privat `Studio-Saku-Gudang`. Repo publik ini hanya menyimpan contoh kontrak generik untuk tes.
+GitHub **tidak menjalankan HTML pada halaman file repo**: halaman file menampilkan source code; tautan Raw mengirimkannya sebagai `text/plain`. Itu sebabnya preview harus diunduh dan dibuka sebagai berkas `.html` lokal. Kami tidak mengaktifkan hosting/deployment publik.
 
-## Jalankan tes gratis
+Preview hanya simulasi browser: avatar CSS sederhana dan TTS dari engine suara perangkat bila tersedia. Tidak ada render 3D atau ekspor video/audio. Pilih hanya suara yang diketahui tersedia offline; engine bawaan HP dapat memerlukan jaringan. Halaman tidak memanggil API.
 
-Dari folder repo dengan Python 3:
+## Tes gratis
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-Hanya memakai pustaka standar Python, tanpa dependency, API, atau kuota Today. Belum menyiapkan CI.
-
-## Coba pratinjau di HP
-
-1. Unduh `preview/scene-player.html` serta satu berkas scene JSON dari repo Gudang ke HP.
-2. Buka HTML itu di browser, pilih berkas JSON melalui tombol pemilih berkas, lalu tekan **Putar**.
-3. Pilih suara yang tersedia untuk tiap tokoh. Browser dapat tidak menyediakan suara, atau keduanya dapat terdengar mirip.
-
-Tidak ada unggah atau posting konten. Pemutaran hanya terjadi lokal setelah pengguna menekan tombol.
+Hanya pustaka standar Python; tanpa dependency, API, atau kuota Today. Belum menyiapkan CI.
 
 ## Tahap berikutnya
 
-Nilai dulu adegan 10–15 detik: apakah dua tokoh terasa berhadapan, dialog/intonasi terasa hidup, dan durasinya pas? Perbaiki wajah atau suara sebelum memperluas. Gaya kedua baru boleh dimulai setelah gaya pertama berjalan mandiri selama **14 hari**. Tidak ada klaim tentang sisa kuota Today; bila bukti berikutnya membutuhkan render/audio sungguhan atau akses baru, itu akan dilaporkan sebelum dilakukan.
+Nilai dulu adegan 10–15 detik di HP: apakah dua tokoh terasa berhadapan, dialog/intonasinya hidup, dan durasinya pas? Revisi wajah/suara sebelum memperluas. Gaya kedua baru boleh dimulai setelah gaya pertama mandiri selama **14 hari**. Tidak ada klaim tentang sisa kuota Today; jika bukti berikutnya perlu render/audio sungguhan atau akses baru, kebutuhan itu akan dilaporkan sebelum dilakukan.
