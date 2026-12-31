@@ -24,7 +24,7 @@ class ScriptContractTests(unittest.TestCase):
 
     def test_both_characters_must_speak(self):
         scene = copy.deepcopy(self.example)
-        scene["lines"][-1]["speaker_id"] = "missing-character"
+        scene["lines"][1]["speaker_id"] = "missing-character"
         errors = validate_scene(scene)
         self.assertTrue(any("speaker_id" in error for error in errors))
         self.assertTrue(any("both characters" in error for error in errors))
