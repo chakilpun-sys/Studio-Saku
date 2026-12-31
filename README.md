@@ -1,27 +1,43 @@
 # Studio Saku
 
-Pabrik video otomatis prinsip **HP + GRATIS**, berdiri sendiri dan terpisah total dari Studio v8.
+Studio Saku adalah rencana studio generasi baru untuk produksi cerita/video. **Ini titik awal kosong:** belum ada implementasi, pipeline, fitur, atau proses produksi yang berjalan. Repo ini hanya menyimpan README sebagai catatan arah awal. Belum ada coding atau pembangunan fitur yang dimulai.
 
-## Prinsip arsitektur
+## Prinsip
 
-Tiga lapisan yang tidak saling kenal langsung:
+- **HP + GRATIS:** proyek dirancang untuk dikerjakan hanya dari HP dan tanpa biaya berbayar.
+- **Terpisah dari V8:** mesin Studio Saku harus berdiri sendiri dan terisolasi dari Studio V8, bukan modifikasi atau ketergantungan pada mesinnya.
+- **Belum terverifikasi:** integrasi, layanan, dan ketersediaan kuota gratis perlu diperiksa sebelum dipilih. Tidak ada jaminan kuota Today atau layanan lain akan cukup atau selalu gratis. Jangan masukkan kunci, token, atau rahasia ke repo.
 
-1. **Gaya** (`gaya/`) — urusan isi: naskah, suara, gambar, durasi, takarir. Hasilnya video master + metadata netral. Gaya tidak tahu video diposting ke mana.
-2. **Mesin inti** (`src/core/`) — orkestrator generik: ide -> naskah -> suara -> render -> periksa mutu -> siap. Mesin tidak mengenal gaya atau paket secara khusus; keduanya mendaftar lewat kontrak yang sama.
-3. **Paket tujuan** (`paket/`) — urusan wadah: akun platform mana, jadwal, judul/hashtag khas akun, privasi. Paket menerima video master dan mempostingnya. Paket tidak tahu video dibuat dengan gaya apa.
+## Bentuk yang dituju
 
-Di tengahnya ada **matriks** gaya x paket: gaya mana boleh masuk paket mana. Target akhir 5 gaya x 5 paket, mulai dari 1 x 1. Menambah gaya atau paket tidak menyentuh yang lain.
+Rancangan menargetkan **lima gaya**, dengan tiga bagian yang dipisahkan jelas:
 
-## Aturan keras
+1. **Mesin:** alur kerja generik untuk memproduksi keluaran.
+2. **Gaya:** aturan cerita, naskah, karakter, suara, dan tampilan masing-masing jenis konten.
+3. **Target posting:** tujuan dan aturan publikasi, terpisah dari cara konten dibuat.
 
-- Setelan rusak atau nama tak dikenal = **gagal keras**, tidak pernah diam-diam jatuh ke pilihan lain.
-- Status posting **per tujuan**, bukan per video. Retry satu platform tidak memposting ulang platform lain (kunci anti-dobel per tujuan).
-- Secret dipisah per keperluan dan per paket; tidak ada satu kunci yang membuka semuanya.
-- CI menjalankan seluruh tes pada setiap perubahan. Tidak ada deploy buta.
-- Repo ini publik agar menit GitHub Actions longgar; video, stok naskah, dan data privat tinggal di repo gudang privat terpisah. Jangan pernah commit secret atau data privat ke sini.
+Kelima gaya adalah sasaran desain, bukan fitur yang sudah tersedia. Gaya pertama menjadi satu-satunya fokus awal; gaya 2 baru boleh dimulai setelah gaya 1 berjalan mandiri selama dua minggu. Gaya 2–5 belum ditetapkan.
 
-## Status
+## Bukti awal sebelum perluasan
 
-Tahap 1 (fondasi): mesin inti, kontrak gaya/paket, skema database, gaya pertama `drama-uang`, paket pertama `paket-01`, tes, dan CI.
+Langkah pembuktian pertama yang direncanakan adalah **satu adegan 10–15 detik**: dua tokoh saling berhadapan dan terdengar suara. Nilai wajah/tampilan tokoh dan suaranya terlebih dahulu. Jika belum terasa tepat, perbaiki keduanya sebelum memperluas produksi. Adegan ini belum dibuat.
 
-Lihat `docs/BLUEPRINT.md` untuk rancangan lengkap dan tahapan.
+## Arah cerita gaya pertama
+
+- Drama romantis ringan berlatar kehidupan anak sekolah.
+- Narator bergantian menurut episode: episode dari POV cewek, lalu POV cowok yang menceritakan kejadian yang sama.
+- Rancang satu musim sampai tuntas terlebih dahulu, termasuk awal, titik balik, dan akhir, sebelum menulis episode pertama.
+- Karena tokohnya anak sekolah, romance hanya lewat kata-kata dan perhatian kecil. Tidak ada kontak mesra, keintiman fisik, atau konten dewasa.
+
+## Status saat ini
+
+| Bagian | Status |
+| --- | --- |
+| Mesin terisolasi dari V8 | Rencana, belum dibangun |
+| Tiga bagian: mesin, gaya, target posting | Arah rancangan, belum diimplementasikan |
+| Lima gaya | Sasaran, baru gaya pertama yang memiliki arah awal |
+| Adegan bukti 10–15 detik | Belum dibuat |
+| Integrasi dan kecukupan kuota gratis | Belum diverifikasi |
+| Fitur/pipeline produksi | Belum ada yang berjalan |
+
+README ini adalah titik mulai yang bersih. Implementasi baru dimulai setelah arah dan kebutuhan teknis siap diverifikasi.
