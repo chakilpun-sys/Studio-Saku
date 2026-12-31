@@ -1,43 +1,38 @@
-# Studio Saku
+# Studio Saku, generasi baru
 
-Studio Saku adalah rencana studio generasi baru untuk produksi cerita/video. **Ini titik awal kosong:** belum ada implementasi, pipeline, fitur, atau proses produksi yang berjalan. Repo ini hanya menyimpan README sebagai catatan arah awal. Belum ada coding atau pembangunan fitur yang dimulai.
+Status: **proof-of-concept**. Repo ini memulai jalur bukti kecil, bukan mesin produksi. Tidak ada integrasi API, akun posting, secret, atau biaya berbayar.
 
-## Prinsip
+## Batas arsitektur
 
-- **HP + GRATIS:** proyek dirancang untuk dikerjakan hanya dari HP dan tanpa biaya berbayar.
-- **Terpisah dari V8:** mesin Studio Saku harus berdiri sendiri dan terisolasi dari Studio V8, bukan modifikasi atau ketergantungan pada mesinnya.
-- **Belum terverifikasi:** integrasi, layanan, dan ketersediaan kuota gratis perlu diperiksa sebelum dipilih. Tidak ada jaminan kuota Today atau layanan lain akan cukup atau selalu gratis. Jangan masukkan kunci, token, atau rahasia ke repo.
+- **Mesin**: nantinya mengorkestrasi proses umum; belum dibangun di tahap ini.
+- **Gaya**: menerima satu kontrak mesin↔gaya, yaitu dokumen naskah JSON `script-v0` yang spesifikasinya ada di `contracts/script-v0.schema.json`.
+- **Target posting**: menerima hanya berkas video final dan caption teks. Target/akun dipilih di luar kontrak itu. Belum ada fungsi posting.
+- Mesin, gaya, dan target tetap terpisah. Tidak ada koneksi atau ketergantungan pada Studio V8.
 
-## Bentuk yang dituju
+## Proof saat ini
 
-Rancangan menargetkan **lima gaya**, dengan tiga bagian yang dipisahkan jelas:
+`preview/scene-player.html` adalah **simulasi browser lokal**: menampilkan dua avatar ilustratif yang saling berhadapan, menjalankan cue berdurasi 10–15 detik, dan memakai text-to-speech bawaan perangkat bila tersedia. Ini **bukan** render 3D, bukan berkas video/audio, dan tidak memanggil layanan online. Pilihan serta mutu suara bergantung pada suara lokal browser; wajahnya masih placeholder.
 
-1. **Mesin:** alur kerja generik untuk memproduksi keluaran.
-2. **Gaya:** aturan cerita, naskah, karakter, suara, dan tampilan masing-masing jenis konten.
-3. **Target posting:** tujuan dan aturan publikasi, terpisah dari cara konten dibuat.
+Naskah adegan cerita yang sesungguhnya dan peta season berada di repo privat `Studio-Saku-Gudang`. Repo publik ini hanya menyimpan contoh kontrak generik untuk tes.
 
-Kelima gaya adalah sasaran desain, bukan fitur yang sudah tersedia. Gaya pertama menjadi satu-satunya fokus awal; gaya 2 baru boleh dimulai setelah gaya 1 berjalan mandiri selama dua minggu. Gaya 2–5 belum ditetapkan.
+## Jalankan tes gratis
 
-## Bukti awal sebelum perluasan
+Dari folder repo dengan Python 3:
 
-Langkah pembuktian pertama yang direncanakan adalah **satu adegan 10–15 detik**: dua tokoh saling berhadapan dan terdengar suara. Nilai wajah/tampilan tokoh dan suaranya terlebih dahulu. Jika belum terasa tepat, perbaiki keduanya sebelum memperluas produksi. Adegan ini belum dibuat.
+```sh
+python3 -m unittest discover -s tests -v
+```
 
-## Arah cerita gaya pertama
+Hanya memakai pustaka standar Python, tanpa dependency, API, atau kuota Today. Belum menyiapkan CI.
 
-- Drama romantis ringan berlatar kehidupan anak sekolah.
-- Narator bergantian menurut episode: episode dari POV cewek, lalu POV cowok yang menceritakan kejadian yang sama.
-- Rancang satu musim sampai tuntas terlebih dahulu, termasuk awal, titik balik, dan akhir, sebelum menulis episode pertama.
-- Karena tokohnya anak sekolah, romance hanya lewat kata-kata dan perhatian kecil. Tidak ada kontak mesra, keintiman fisik, atau konten dewasa.
+## Coba pratinjau di HP
 
-## Status saat ini
+1. Unduh `preview/scene-player.html` serta satu berkas scene JSON dari repo Gudang ke HP.
+2. Buka HTML itu di browser, pilih berkas JSON melalui tombol pemilih berkas, lalu tekan **Putar**.
+3. Pilih suara yang tersedia untuk tiap tokoh. Browser dapat tidak menyediakan suara, atau keduanya dapat terdengar mirip.
 
-| Bagian | Status |
-| --- | --- |
-| Mesin terisolasi dari V8 | Rencana, belum dibangun |
-| Tiga bagian: mesin, gaya, target posting | Arah rancangan, belum diimplementasikan |
-| Lima gaya | Sasaran, baru gaya pertama yang memiliki arah awal |
-| Adegan bukti 10–15 detik | Belum dibuat |
-| Integrasi dan kecukupan kuota gratis | Belum diverifikasi |
-| Fitur/pipeline produksi | Belum ada yang berjalan |
+Tidak ada unggah atau posting konten. Pemutaran hanya terjadi lokal setelah pengguna menekan tombol.
 
-README ini adalah titik mulai yang bersih. Implementasi baru dimulai setelah arah dan kebutuhan teknis siap diverifikasi.
+## Tahap berikutnya
+
+Nilai dulu adegan 10–15 detik: apakah dua tokoh terasa berhadapan, dialog/intonasi terasa hidup, dan durasinya pas? Perbaiki wajah atau suara sebelum memperluas. Gaya kedua baru boleh dimulai setelah gaya pertama berjalan mandiri selama **14 hari**. Tidak ada klaim tentang sisa kuota Today; bila bukti berikutnya membutuhkan render/audio sungguhan atau akses baru, itu akan dilaporkan sebelum dilakukan.

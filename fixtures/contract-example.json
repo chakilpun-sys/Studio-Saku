@@ -1,0 +1,49 @@
+{
+  "contract_version": "0.1",
+  "scene_id": "example-neutral-01",
+  "episode": {
+    "season": 1,
+    "episode": 1,
+    "narrator_pov": "girl"
+  },
+  "duration_seconds": 12,
+  "setting": "A quiet shared room.",
+  "characters": [
+    {
+      "id": "speaker-a",
+      "name": "Speaker A",
+      "role": "character-a",
+      "voice_hint": "device-choice"
+    },
+    {
+      "id": "speaker-b",
+      "name": "Speaker B",
+      "role": "character-b",
+      "voice_hint": "device-choice"
+    }
+  ],
+  "blocking": "The two characters stand facing each other at a respectful distance.",
+  "lines": [
+    {
+      "speaker_id": "speaker-a",
+      "start_second": 0.5,
+      "end_second": 3.5,
+      "text": "I brought the notes we discussed.",
+      "mood": "neutral"
+    },
+    {
+      "speaker_id": "speaker-b",
+      "start_second": 4,
+      "end_second": 7.5,
+      "text": "Thanks, this makes the next step clearer.",
+      "mood": "hopeful"
+    },
+    {
+      "speaker_id": "speaker-a",
+      "start_second": 8,
+      "end_second": 11.5,
+      "text": "Then let's pick it up again tomorrow.",
+      "mood": "hopeful"
+    }
+  ]
+}

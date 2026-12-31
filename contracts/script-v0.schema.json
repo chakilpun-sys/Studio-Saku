@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Studio Saku script-v0 (machine-to-style only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "scene_id",
+    "episode",
+    "duration_seconds",
+    "setting",
+    "characters",
+    "blocking",
+    "lines"
+  ],
+  "properties": {
+    "contract_version": { "const": "0.1" },
+    "scene_id": { "type": "string", "minLength": 1 },
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["season", "episode", "narrator_pov"],
+      "properties": {
+        "season": { "type": "integer", "minimum": 1 },
+        "episode": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "narrator_pov": { "enum": ["girl", "boy"] }
+      }
+    },
+    "duration_seconds": { "type": "number", "minimum": 10, "maximum": 15 },
+    "setting": { "type": "string", "minLength": 1 },
+    "characters": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "role", "voice_hint"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "voice_hint": { "const": "device-choice" }
+        }
+      }
+    },
+    "blocking": { "type": "string", "minLength": 1 },
+    "lines": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["speaker_id", "start_second", "end_second", "text", "mood"],
+        "properties": {
+          "speaker_id": { "type": "string", "minLength": 1 },
+          "start_second": { "type": "number", "minimum": 0 },
+          "end_second": { "type": "number", "exclusiveMinimum": 0 },
+          "text": { "type": "string", "minLength": 1 },
+          "mood": { "enum": ["neutral", "shy", "hopeful", "sad"] }
+        }
+      }
+    }
+  }
+}
