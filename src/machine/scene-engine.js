@@ -96,13 +96,13 @@ function create(canvas,scene,ui){
   renderer.setPixelRatio(1);renderer.setSize(RENDER_W,RENDER_H,false);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   if('outputEncoding' in renderer&&T.sRGBEncoding)renderer.outputEncoding=T.sRGBEncoding;
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.90;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
   const world=new T.Scene();world.background=new T.Color('#718083');world.fog=new T.Fog('#8a999a',10,20);
   // Image-based fill light generated locally from a procedural canvas (no files, no network).
   try{const pm=new T.PMREMGenerator(renderer);pm.compileEquirectangularShader();world.environment=pm.fromEquirectangular(window.RomanceToonV1.envTexture()).texture;pm.dispose();}catch(e){world.environment=null;}
   const camera=new T.PerspectiveCamera(31.5,W/H,.1,60);camera.position.set(0,1.25,5.35);camera.lookAt(0,0.62,0);
-  const hemi=new T.HemisphereLight('#d6e4f0','#33363a',.34);world.add(hemi);
-  const key=new T.DirectionalLight('#ffe4cf',2.25);key.position.set(-2.7,5.0,4.6);key.target.position.set(0,1.05,0);key.castShadow=true;
+  const hemi=new T.HemisphereLight('#e6eef8','#4a4038',.36);world.add(hemi);
+  const key=new T.DirectionalLight('#ffe0c4',2.42);key.position.set(-2.7,5.0,4.6);key.target.position.set(0,1.05,0);key.castShadow=true;
   key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-1.6;key.shadow.camera.right=1.6;key.shadow.camera.top=2.4;key.shadow.camera.bottom=-.6;key.shadow.camera.near=.5;key.shadow.camera.far=14;key.shadow.bias=-.0006;key.shadow.normalBias=.018;key.shadow.radius=3;
   world.add(key);world.add(key.target);
   const fill=new T.DirectionalLight('#b6cfe4',.24);fill.position.set(3.2,2.4,3.2);world.add(fill);
@@ -121,13 +121,17 @@ function create(canvas,scene,ui){
     // gentle cinematic vignette (no HUD, no progress bar, no timecode: the frame must read as a film still)
     const vg=ctx.createRadialGradient(W/2,H*.44,H*.30,W/2,H*.5,H*.72);vg.addColorStop(0,'rgba(8,10,14,0)');vg.addColorStop(1,'rgba(8,10,14,.38)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
     const line=activeLine(t);const pad=58,base=H-196;
-    const grad=ctx.createLinearGradient(0,H-330,0,H);grad.addColorStop(0,'rgba(10,13,19,0)');grad.addColorStop(.4,'rgba(10,13,19,.74)');grad.addColorStop(1,'rgba(10,13,19,.95)');ctx.fillStyle=grad;ctx.fillRect(0,H-330,W,330);
-    ctx.textAlign='center';ctx.lineJoin='round';ctx.textBaseline='alphabetic';
+    // caption plate + gradient exist only while a line is on screen, fading in/out with the voice
     if(line){
+      const fadeIn=smooth(clamp((t-line.start_second)/.09,0,1)),fadeOut=smooth(clamp((line.end_second-t)/.12,0,1)),capA=Math.min(fadeIn,fadeOut);
+      ctx.save();ctx.globalAlpha=capA;
+      const grad=ctx.createLinearGradient(0,H-330,0,H);grad.addColorStop(0,'rgba(10,13,19,0)');grad.addColorStop(.4,'rgba(10,13,19,.74)');grad.addColorStop(1,'rgba(10,13,19,.95)');ctx.fillStyle=grad;ctx.fillRect(0,H-330,W,330);
+      ctx.textAlign='center';ctx.lineJoin='round';ctx.textBaseline='alphabetic';
       const i=student.findIndex(c=>c.id===line.speaker_id),name=student[i].name.toUpperCase();
       ctx.font='800 34px system-ui';const lines=wrapWords(ctx,line.text,W-pad*2);const startY=base-(lines.length-1)*43;const nameY=Math.max(pad+140,startY-52);
       ctx.font='800 21px system-ui';try{ctx.letterSpacing='3px'}catch(e){}ctx.lineWidth=5;ctx.strokeStyle='rgba(12,13,18,.9)';ctx.strokeText(name,W/2,nameY);ctx.fillStyle='#f0cb8c';ctx.fillText(name,W/2,nameY);try{ctx.letterSpacing='0px'}catch(e){}
       ctx.font='800 34px system-ui';lines.forEach((txt,j)=>{ctx.lineWidth=8;ctx.strokeStyle='rgba(8,10,14,.96)';ctx.strokeText(txt,W/2,startY+j*47);ctx.fillStyle='#fff9ef';ctx.fillText(txt,W/2,startY+j*47)});
+      ctx.restore();
     }
     // location card that breathes in at the opening and fades away, like a scene title
     const fade=t<.45?smooth(t/.45):(t>2.2?clamp((2.75-t)/.55,0,1):1);
@@ -142,13 +146,17 @@ function create(canvas,scene,ui){
   }
   function cameraState(t){
     const d=direction.at(t);
-    // full-body two shot framed above the caption plate, eye-level slightly above the floor line
-    if(d.shot==='two_shot')return {mode:'wide',position:new T.Vector3(0,1.28,5.35),target:new T.Vector3(0,.63,0),fov:31.5};
+    const segEnd=d.end_second==null?scene.duration_seconds:d.end_second,u=clamp((t-(d.start_second||0))/Math.max(.001,segEnd-(d.start_second||0)),0,1);
+    // subtle handheld breathing + slow push-in inside every shot so the frame never feels frozen
+    const dx=.010*Math.sin(t*.62+.4)+.004*Math.sin(t*1.31+1.7),dy=.004*Math.sin(t*.97+.2);
+    // two shot: both students framed from the knees up, a little closer than the empty-corridor establishing view
+    if(d.shot==='two_shot')return {mode:'wide',position:new T.Vector3(dx*.6,1.235+dy,4.58-.10*u),target:new T.Vector3(0,.775,0),fov:31.5};
     // character shot: medium close-up centred on the eyes of the speaking/listening student
     const idx=student.findIndex(c=>c.id===d.focus_id),safeIdx=idx<0?0:idx;
     const actor=actors[safeIdx],fr=actor.userData.framing||{eyeY:1.6};
     const ax=actor.position.x,ey=fr.eyeY;
-    return {mode:d.shot+'-'+safeIdx,position:new T.Vector3(ax*.30,ey+.012,1.90),target:new T.Vector3(ax*.84,ey-.075,0),fov:30};
+    if(d.shot==='reaction')return {mode:'reaction-'+safeIdx,position:new T.Vector3(ax*.20+dx,ey+.008+dy,1.80-.06*u),target:new T.Vector3(ax*.74,ey-.058,0),fov:29};
+    return {mode:d.shot+'-'+safeIdx,position:new T.Vector3(ax*.30+dx,ey+.012+dy,1.96-.16*u),target:new T.Vector3(ax*.84,ey-.068,0),fov:29.5};
   }
   function shot(t){
     let state=cameraState(t),boundary=null;
@@ -157,7 +165,8 @@ function create(canvas,scene,ui){
     if(boundary){const u=smooth((t-boundary.b)/.28);state={position:boundary.from.position.clone().lerp(boundary.to.position,u),target:boundary.from.target.clone().lerp(boundary.to.target,u),fov:boundary.from.fov+(boundary.to.fov-boundary.from.fov)*u,mode:boundary.to.mode};}
     camera.fov=state.fov;camera.position.copy(state.position);camera.lookAt(state.target);
   }
-  function renderAt(t){t=clamp(t,0,scene.duration_seconds);const line=activeLine(t),plan=direction.at(t);actors.forEach((a,i)=>{const performance=plan.focus_id===student[i].id?plan:(plan.listener_id===student[i].id?{...plan,action:'listen',gaze_target:'partner'}:{...plan,action:'still'});window.RomanceToonV1.updateCharacter(a,t,moodFor(i,t),!!line&&line.speaker_id===student[i].id,performance);});
+  function lipAt(t,line){const LS=typeof window!=='undefined'&&window.STUDIO_LIPSYNC;if(!LS||!line||!LS.open||!LS.open.length)return null;const lf=LS.fps||24,idx=clamp(Math.floor(t*lf+1e-4),0,LS.open.length-1);return {open:LS.open[idx]||0,wide:(LS.wide&&LS.wide[idx])||0};}
+  function renderAt(t){t=clamp(t,0,scene.duration_seconds);const line=activeLine(t),plan=direction.at(t),lip=line?lipAt(t,line):null;actors.forEach((a,i)=>{const speaking=!!line&&line.speaker_id===student[i].id;const performance=plan.focus_id===student[i].id?plan:(plan.listener_id===student[i].id?{...plan,action:'listen',gaze_target:'partner'}:{...plan,action:'still'});if(speaking&&lip)performance.lip=lip;window.RomanceToonV1.updateCharacter(a,t,moodFor(i,t),speaking,performance);});
     const room=world.children.find(o=>o.userData.rain!==undefined); world.traverse(o=>{if(o.userData&&o.userData.rain!==undefined)o.position.y=2.05+Math.floor(o.userData.rain/11)*.72+Math.sin(t*2.8+o.userData.rain)*.025});
     shot(t);renderer.render(world,camera);drawOverlay(t);return line;
   }

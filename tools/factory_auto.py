@@ -36,6 +36,7 @@ ENGINE_FILES = (
     "src/styles/mobile-studio.css",
     "src/styles/romance-toon-v1.js",
     "tools/build_mobile_studio.py",
+    "tools/lip_sync.py",
     "tools/private_job.py",
     "tools/render_scene.py",
     "tools/voice_scene.py",

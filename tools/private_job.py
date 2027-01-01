@@ -67,6 +67,7 @@ def render_private(
     job = load_job(gudang_root)
     audio = job["audio_path"]
     audio_meta = None
+    lip_sync = None
     if audio is None and job["voice"] == "auto":
         if voice_model_dir is None:
             raise ValueError("voice_model_dir is required for automatic voice")
@@ -76,12 +77,19 @@ def render_private(
             job["scene_path"], wav,
             model=Path(voice_model_dir) / VOICE_MODEL["onnx"],
             config=Path(voice_model_dir) / VOICE_MODEL["config"],
+            fps=job["fps"],
         )
         audio = wav
         audio_meta = {key: meta[key] for key in ("engine", "license", "voices", "line_count",
                                                   "audio_seconds", "speech_seconds_total")}
+        lip_path = wav.with_suffix(".lipsync.json")
+        if meta.get("lip_sync") and lip_path.is_file():
+            lip_sync = lip_path
+            audio_meta.update({"lip_sync": True, "lip_sync_mode": meta.get("lip_sync_mode"),
+                               "lip_sync_frames": meta.get("lip_sync_frames")})
     manifest = render(
         job["scene_path"], out_path, job["fps"], audio, announce=False, audio_meta=audio_meta,
+        lip_sync=lip_sync,
     )
     data = record(
         out_path.with_suffix(out_path.suffix + ".manifest.json"),

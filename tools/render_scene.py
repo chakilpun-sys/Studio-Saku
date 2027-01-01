@@ -68,7 +68,8 @@ def sha256(path: Path) -> str:
 
 
 def render(scene_path: Path, output: Path, fps: int, audio: Path | None,
-           announce: bool = True, audio_meta: dict[str, object] | None = None) -> dict[str, object]:
+           announce: bool = True, audio_meta: dict[str, object] | None = None,
+           lip_sync: Path | None = None) -> dict[str, object]:
     scene_path = scene_path.resolve(strict=True)
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -76,6 +77,10 @@ def render(scene_path: Path, output: Path, fps: int, audio: Path | None,
         audio = audio.resolve(strict=True)
         if not audio.is_file():
             raise ValueError("audio must be a local file")
+    if lip_sync is not None:
+        lip_sync = lip_sync.resolve(strict=True)
+        if not lip_sync.is_file():
+            raise ValueError("lip-sync timeline must be a local file")
     for executable in ("ffmpeg", "ffprobe"):
         if shutil.which(executable) is None:
             raise RuntimeError(f"{executable} is required")
@@ -93,7 +98,8 @@ def render(scene_path: Path, output: Path, fps: int, audio: Path | None,
         frames.mkdir()
         subprocess.run(
             [sys.executable, str(ROOT / "tools/build_mobile_studio.py"),
-             "--scene", str(scene_path), "--out", str(html)],
+             "--scene", str(scene_path), "--out", str(html)]
+            + (["--lip", str(lip_sync)] if lip_sync is not None else []),
             check=True, cwd=ROOT, stdout=subprocess.DEVNULL,
         )
         with sync_playwright() as playwright:
@@ -159,7 +165,7 @@ def render(scene_path: Path, output: Path, fps: int, audio: Path | None,
                   "width": WIDTH, "height": HEIGHT, "fps": fps, "frames": count,
                   "duration_seconds": duration, "captions_burned_in": True},
         "audio": {"included": audio is not None, "source": audio.name if audio is not None else None,
-                  "voice": audio_meta},
+                  "voice": audio_meta, "lip_sync": lip_sync is not None},
         "probe": probed,
         "review": {"status": "pending", "required": True},
         "publishing": {"enabled": False, "status": "not_configured"},
@@ -180,11 +186,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, help="output MP4 path")
     parser.add_argument("--fps", type=int, default=24, help="output frame rate, 1-30 (default: 24)")
     parser.add_argument("--audio", type=Path, help="optional local dialogue/voiceover audio; absent means silent video")
+    parser.add_argument("--lip-sync", type=Path, dest="lip_sync", help="optional per-frame mouth timeline JSON from tools/lip_sync.py")
     parser.add_argument("--redact-errors", action="store_true",
                         help="never print exception details; use when private scene data is in the workspace")
     args = parser.parse_args(argv)
     try:
-        render(args.scene, args.out, args.fps, args.audio)
+        render(args.scene, args.out, args.fps, args.audio, lip_sync=args.lip_sync)
     except Exception as exc:
         if args.redact_errors:
             print(f"render failed: details redacted ({type(exc).__name__})", file=sys.stderr)

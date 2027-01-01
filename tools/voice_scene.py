@@ -24,6 +24,11 @@ import tempfile
 import wave
 from pathlib import Path
 
+try:
+    from tools.lip_sync import build_lipsync, write_lipsync
+except ImportError:  # pragma: no cover - imported as a plain module by older callers
+    from lip_sync import build_lipsync, write_lipsync
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT_RATE = 44100
 
@@ -75,6 +80,10 @@ def _shape_voice(ffmpeg: str, src: Path, dst: Path, pitch_ratio: float) -> None:
         filters.append(f"atempo={1.0 / pitch_ratio:.4f}")
     else:
         filters.append(f"aresample={OUT_RATE}")
+    # A touch of air around the voice: gentle echo/reverb so lines do not sound like a
+    # dry studio booth in an empty corridor (still 100% local ffmpeg, zero cost).
+    filters.append("highpass=f=70")
+    filters.append("aecho=0.9:0.55:32|64:0.14|0.06")
     _run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
           "-af", ",".join(filters), "-ac", "1", "-ar", str(OUT_RATE),
           "-c:a", "pcm_s16le", str(dst)])
@@ -103,7 +112,7 @@ def _line_windows(scene: dict) -> list[tuple[float, float]]:
 
 def build_dialogue(scene_path: Path, out_wav: Path, *, model: Path, config: Path,
                    piper: str = "piper", ffmpeg: str = "ffmpeg",
-                   work_dir: Path | None = None) -> dict:
+                   work_dir: Path | None = None, fps: int = 24) -> dict:
     """Return generic stats only: never dialogue text, names or scene path."""
     scene = json.loads(scene_path.read_text(encoding="utf-8"))
     duration = float(scene["duration_seconds"])
@@ -115,6 +124,8 @@ def build_dialogue(scene_path: Path, out_wav: Path, *, model: Path, config: Path
     total = int(round(duration * OUT_RATE))
     track = array.array("h", [0]) * total
     stats = []
+    line_audio: list[dict] = []
+    phonemes = phonemize_lines(scene, model, config)
     owned = work_dir is None
     temp = Path(tempfile.mkdtemp(prefix="studio-voice-")) if owned else work_dir
     temp.mkdir(parents=True, exist_ok=True)
@@ -138,6 +149,9 @@ def build_dialogue(scene_path: Path, out_wav: Path, *, model: Path, config: Path
             peak = max(1, max(abs(min(samples)), abs(max(samples)))) if samples else 1
             scale = min(1.0, (0.86 * 32767 / peak) * profile["gain"])
             offset = int(round(start * OUT_RATE))
+            used = samples[:int(available * OUT_RATE)]
+            line_audio.append({"start": start, "end": float(line["end_second"]),
+                               "rate": OUT_RATE, "samples": used})
             limit = min(total, offset + min(len(samples), int(available * OUT_RATE)))
             for i in range(max(0, limit - offset)):
                 value = track[offset + i] + int(samples[i] * scale)
@@ -154,12 +168,26 @@ def build_dialogue(scene_path: Path, out_wav: Path, *, model: Path, config: Path
         if owned:
             shutil.rmtree(temp, ignore_errors=True)
 
+    # Faint deterministic room tone (corridor air) so silence between lines is not dead digital zero.
+    seed = 20270102
+    low = 0.0
+    for i in range(total):
+        seed = (1103515245 * seed + 12345) & 0x7FFFFFFF
+        white = (seed / 0x3FFFFFFF) - 1.0
+        low += (white - low) * 0.045
+        value = track[i] + int(low * 480.0)
+        track[i] = max(-32768, min(32767, value))
+
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(out_wav), "wb") as handle:
         handle.setnchannels(1)
         handle.setsampwidth(2)
         handle.setframerate(OUT_RATE)
         handle.writeframes(track.tobytes())
+
+    lip_path = out_wav.with_suffix(".lipsync.json")
+    lip = build_lipsync(scene, line_audio, phonemes, fps=fps)
+    write_lipsync(lip, lip_path)
     return {
         "ok": True,
         "engine": VOICE_MODEL["id"],
@@ -168,8 +196,41 @@ def build_dialogue(scene_path: Path, out_wav: Path, *, model: Path, config: Path
         "line_count": len(stats),
         "audio_seconds": round(_wav_duration(out_wav), 3),
         "speech_seconds_total": round(sum(s["speech_seconds"] for s in stats), 3),
+        "lip_sync": any(v > 0 for v in lip["open"]),
+        "lip_sync_mode": lip["mode"],
+        "lip_sync_frames": lip["frame_count"],
         "lines": stats,
     }
+
+
+def phonemize_lines(scene: dict, model: Path, config: Path) -> list[list[str]] | None:
+    """Ask the local Piper voice for the IPA phoneme tokens it will speak per line.
+
+    Best effort: returns None when the Piper Python API or model files are not available
+    (for example in the mocked unit test); lip-sync then falls back to envelope-only.
+    Nothing returned here is ever printed or committed.
+    """
+    try:
+        try:
+            from piper_tts import PiperVoice
+        except Exception:
+            from piper import PiperVoice
+        if not (Path(model).is_file() and Path(config).is_file()):
+            return None
+        voice = PiperVoice.load(str(model), config_path=str(config))
+        result: list[list[str]] = []
+        for line in scene.get("lines", []):
+            text = str(line.get("text", "")).strip()
+            sentences = voice.phonemize(text)
+            tokens: list[str] = []
+            for si, sentence in enumerate(sentences or []):
+                if si:
+                    tokens.append(" ")
+                tokens.extend(sentence)
+            result.append(tokens)
+        return result
+    except Exception:
+        return None
 
 
 def _raw_duration(raw: Path, pitch_ratio: float) -> float:
