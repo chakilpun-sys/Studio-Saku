@@ -27,6 +27,8 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertIn("default-src 'none'", html)
         self.assertIn("connect-src 'none'", html)
         self.assertIn("new T.WebGLRenderer", html)
+        self.assertIn("root.StudioDirector={compile,ACTIONS}", html)
+        self.assertIn("WebGL saat ini hanya viewport/pratinjau realtime", html)
         self.assertIn("captureStream(24)", html)
         self.assertIn("MediaRecorder", html)
         self.assertIn('id="audioFile" type="file" accept="audio/*"', html)

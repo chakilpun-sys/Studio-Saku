@@ -1,5 +1,10 @@
 # Status ekspor dan bukti teknis
 
+## Koreksi status setelah audit mesin
+
+Uji WebM/headless yang tercatat di bawah adalah bukti bahwa jalur browser pernah merekam canvas dan trek audio uji; **bukan** validasi visual/acting romantis dan bukan renderer final produksi. Audit pada `26cb16b` juga menemukan shot/acting masih sebagian besar hard-coded dan skrip belum membawa arahan emosi terstruktur. Compiler sutradara semantik kini diuji sebagai unit terpisah; pada milestone ini tidak dilakukan uji browser/WebGL/HP. Scene privat terbaru memiliki arc, dialog dengan intent/gaze/gesture, dan beat reaksi; hasil visualnya belum diklaim berhasil sebelum ada render terarah. WebGL diposisikan sebagai viewport preview saja.
+
+
 ## Implementasi yang diuji
 
 - Bundel mandiri memakai WebGL/Three.js lokal dan merender karakter/set sungguhan, bukan gambar 2D atau mock UI.

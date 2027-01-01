@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Studio Saku script-v0 (machine-to-style only)",
+  "title": "Studio Saku script-v0 (story/performance -> style only; no posting target)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,20 +14,48 @@
     "lines"
   ],
   "properties": {
-    "contract_version": { "const": "0.1" },
-    "scene_id": { "type": "string", "minLength": 1 },
+    "contract_version": {
+      "const": "0.1"
+    },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "episode": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["season", "episode", "narrator_pov"],
+      "required": [
+        "season",
+        "episode",
+        "narrator_pov"
+      ],
       "properties": {
-        "season": { "type": "integer", "minimum": 1 },
-        "episode": { "type": "integer", "minimum": 1, "maximum": 30 },
-        "narrator_pov": { "enum": ["girl", "boy"] }
+        "season": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "episode": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "narrator_pov": {
+          "enum": [
+            "girl",
+            "boy"
+          ]
+        }
       }
     },
-    "duration_seconds": { "type": "number", "minimum": 10, "maximum": 15 },
-    "setting": { "type": "string", "minLength": 1 },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 15
+    },
+    "setting": {
+      "type": "string",
+      "minLength": 1
+    },
     "characters": {
       "type": "array",
       "minItems": 2,
@@ -35,29 +63,187 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "role", "voice_hint"],
+        "required": [
+          "id",
+          "name",
+          "role",
+          "voice_hint"
+        ],
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "name": { "type": "string", "minLength": 1 },
-          "role": { "type": "string", "minLength": 1 },
-          "voice_hint": { "const": "device-choice" }
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "voice_hint": {
+            "const": "device-choice"
+          }
         }
       }
     },
-    "blocking": { "type": "string", "minLength": 1 },
+    "blocking": {
+      "type": "string",
+      "minLength": 1
+    },
     "lines": {
       "type": "array",
       "minItems": 2,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["speaker_id", "start_second", "end_second", "text", "mood"],
+        "required": [
+          "speaker_id",
+          "start_second",
+          "end_second",
+          "text",
+          "mood"
+        ],
         "properties": {
-          "speaker_id": { "type": "string", "minLength": 1 },
-          "start_second": { "type": "number", "minimum": 0 },
-          "end_second": { "type": "number", "exclusiveMinimum": 0 },
-          "text": { "type": "string", "minLength": 1 },
-          "mood": { "enum": ["neutral", "shy", "hopeful", "sad"] }
+          "speaker_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_second": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_second": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mood": {
+            "enum": [
+              "neutral",
+              "shy",
+              "hopeful",
+              "sad"
+            ]
+          },
+          "intent": {
+            "enum": [
+              "ask_gently",
+              "hide_feeling",
+              "admit_care",
+              "reassure",
+              "invite",
+              "accept",
+              "deflect",
+              "confess",
+              "explain",
+              "thank"
+            ]
+          },
+          "gaze_target": {
+            "enum": [
+              "partner",
+              "prop",
+              "down",
+              "away"
+            ]
+          },
+          "gesture": {
+            "enum": [
+              "still",
+              "look_down_at_prop",
+              "small_smile",
+              "small_nod",
+              "hold_prop_close"
+            ]
+          }
+        }
+      }
+    },
+    "dramatic_arc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "desire",
+        "tension",
+        "turn",
+        "after"
+      ],
+      "properties": {
+        "desire": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start_second",
+          "end_second",
+          "kind",
+          "focus_id",
+          "action",
+          "gaze_target"
+        ],
+        "properties": {
+          "start_second": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_second": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "kind": {
+            "enum": [
+              "opening",
+              "reaction",
+              "silence",
+              "closing"
+            ]
+          },
+          "focus_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "enum": [
+              "still",
+              "shared_pause",
+              "look_down_at_prop",
+              "small_smile",
+              "small_nod",
+              "hold_prop_close"
+            ]
+          },
+          "gaze_target": {
+            "enum": [
+              "partner",
+              "prop",
+              "down",
+              "away"
+            ]
+          }
         }
       }
     }

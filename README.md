@@ -1,41 +1,45 @@
 # Studio Saku, mesin adegan lokal
 
-Studio Saku mulai dibangun bertahap sebagai mesin produksi cerita 3D yang bisa dioperasikan dari HP dan tidak bergantung pada API berbayar. Tahap ini sudah lebih dari mock: naskah `script-v0` menggerakkan ruang sekolah 3D WebGL, dua model toon prosedural, framing dialog bertransisi halus, seragam lebih matte, ekspresi/reaksi, caption, TTS lokal untuk pratinjau, dan ekspor WebM dengan satu file dialog lokal opsional.
+Studio Saku adalah **mesin produksi yang sedang dibangun**, bukan demo WebGL yang dianggap selesai. Jalur yang sedang dibentuk: satu naskah `script-v0` berisi maksud dramatik + beat/timing → compiler sutradara internal → adapter gaya → backend render → keluaran video + caption. Posting, akun, target platform, dan kredensial tidak ada di jalur mesin.
 
-## Batas keras
+## Audit singkat sebelum perubahan ini
 
-- **Hanya satu kontrak mesin↔gaya:** [`contracts/script-v0.schema.json`](contracts/script-v0.schema.json). Tidak ada metadata gaya tambahan di naskah.
-- **Kontrak mesin↔posting:** hanya video final + caption teks. Repo ini belum mem-posting dan tidak menyimpan akun/target.
-- Mesin, satu gaya aktif, dan target posting tetap terpisah. Gaya 2 ditahan sampai gaya 1 berjalan mandiri 14 hari.
-- V8 hanya referensi baca-saja; tidak ada kode, model, karakter, naskah, key, atau akses V8 yang dipakai.
-- Tanpa API, secret, unggah, hosting publik, atau posting. Tidak ada klaim sisa kuota Today.
+Sampai `26cb16b`, kode sudah bisa membangun satu koridor dan dua karakter 3D prosedural, memainkan dialog/caption dan merekam WebM lokal. Tetapi naskah hanya memberi teks, mood, dan rentang waktu; shot dan acting terutama ditebak/di-hardcode di renderer. Itu cukup untuk bukti bahwa WebGL hidup, **tidak cukup untuk menyutradarai romansa**. Ekspor `MediaRecorder` juga berjalan real-time dan belum layak disebut renderer final yang konsisten.
 
-## Mesin tahap ini
+## Mesin yang sedang dibangun
 
-- Sumber runtime: `src/machine/scene-engine.js`.
-- Satu gaya aktif: `src/styles/romance-toon-v1.js`.
-- Pustaka 3D: Three.js 0.149.0, dipaketkan lokal dan berlisensi MIT; runtime tidak mengunduh apa pun.
-- Builder offline: `tools/build_mobile_studio.py` merakit satu HTML yang bisa dibuka lokal, tanpa server.
-- Fixture publik untuk tes: [`fixtures/contract-example.json`](fixtures/contract-example.json). Naskah asli proof hanya disimpan di Gudang privat; naskah itu tidak masuk repo mesin publik.
-- Bundel HP uji ada di repo privat [`Studio-Saku-Gudang/season-01/scene-001-preview.html`](https://github.com/chakilpun-sys/Studio-Saku-Gudang/blob/main/season-01/scene-001-preview.html).
+1. **Naskah, satu kontrak:** `contracts/script-v0.schema.json`. Selain cerita dan cue dialog, satu objek ini kini dapat menampung arc (`desire/tension/turn/after`), intent/gaze/gesture per dialog, dan beat tanpa dialog untuk reaksi/jeda. Tetap tidak memuat bahan visual khusus gaya atau target posting.
+2. **Compiler sutradara:** `src/machine/director.js` mengubah cue tersebut menjadi rencana waktu internal untuk shot two-shot, dialog karakter, reaksi pendengar, dan gesture semantik. Rencana ini bukan kontrak kedua dan tidak mengatur warna, mesh, atau tekstur.
+3. **Adapter gaya:** `src/styles/romance-toon-v1.js` menerjemahkan tindakan seperti menunduk, senyum kecil, anggukan, atau memeluk buku ke rig gaya 01. Romansa siswa di proof hanya lewat perhatian, keraguan, tatapan, jeda, dan kata-kata, tanpa sentuhan mesra/konten dewasa.
+4. **Renderer:** `src/machine/scene-engine.js` saat ini adalah viewport 3D WebGL untuk memeriksa staging/timing di browser HP. Ia belum diperlakukan sebagai backend final produksi.
+5. **Keluaran:** ekspor WebM lokal + caption masih proof-of-path; belum MP4/H.264, belum sinkron suara produksi terverifikasi, dan belum dibagikan/posting. Mesin↔posting kelak tetap hanya video final + caption.
 
-Bundel menampilkan adegan 3D nyata secara lokal. TTS browser tetap hanya pratinjau. Untuk suara di video, pilih satu rekaman dialog/voice-over dari HP; mesin merutekannya lokal ke audio WebM bersama gambar+caption, tanpa mengunggah file. Tanpa file, WebM tetap senyap. Ini belum MP4 dan belum karakter produksi/manual-rig; kompatibilitas ekspor audio di HP belum diverifikasi. Renderer software otomatis memakai resolusi internal lebih rendah untuk mengurangi beban, sedangkan ukuran WebM tetap 720×1280; ini membantu, tetapi belum mencapai gerak 24 fps di headless.
+Mesin, satu gaya aktif, dan target posting terpisah. Gaya 2 tetap ditahan sampai gaya 1 mandiri 14 hari. V8 read-only saja; tidak ada key, kode, model, karakter, atau layanan V8 yang dipakai. Tidak ada API berbayar, hosting publik, upload, atau posting; kuota Today tidak diasumsikan.
 
-## Build dan tes gratis
+## Pilihan renderer, dengan batas yang jelas
+
+WebGL **bukan pilihan buruk untuk viewport interaktif lokal di HP**: Three.js sudah dipaketkan, tidak perlu layanan/jaringan, dan GPU ponsel dapat menampilkan staging. Namun ia pilihan buruk bila langsung dianggap renderer produksi: `captureStream` merekam sambil realtime, frame pacing dipengaruhi browser/perangkat, uji software headless sebelumnya hanya sekitar 4–5 fps, dan karakter belum punya rig/face controls produksi. Karena sasaran wajib bisa dioperasikan lewat HP dan gratis, perubahan ini mempertahankan WebGL hanya sebagai backend preview di balik pemisahan sutradara/style; bukan pindah ke Blender yang mengasumsikan desktop atau ke pipeline lain yang belum terbukti bisa dioperasikan dari HP.
+
+## Yang sudah berfungsi / belum
+
+- **Berfungsi:** validator Python + JSON Schema; compiler beat menjadi shot/acting plan yang diuji tanpa render; builder menghasilkan satu HTML offline; renderer WebGL sebelumnya masih dapat mempratinjau adegan 3D; ekspor WebM lokal pernah membuktikan mux gambar/caption dan file audio pilihan.
+- **Belum:** rasa romansa pada gambar belum divalidasi setelah rencana acting terhubung; emosi wajah masih berupa rig prosedural sederhana; tidak ada TTS Indonesia yang siap di-vendor/terverifikasi pada HP; ekspor real-time belum stabil/berkualitas produksi; narasi POV episode saat ini masih metadata, belum dialog narator yang diproduksi.
+
+Naskah proof asli berada di Gudang privat, bukan repo mesin publik. Fixture di repo ini netral untuk tes.
+
+## Build dan tes lokal gratis
 
 ```sh
 python3 tools/build_mobile_studio.py
 python3 -m unittest discover -s tests -v
 ```
 
-Builder memakai berkas yang sudah ada di repo; tanpa akses jaringan, API, secret, atau biaya. Tes otomatis memeriksa kontrak dan bundel. Pemeriksaan browser headless bukan klaim performa di HP fisik.
+Builder memakai berkas yang sudah ada; tidak mengunduh dependency saat runtime. Tes compiler JavaScript membutuhkan Node.js (sudah tersedia di CI). Tidak ada tes visual browser/HP pada milestone ini, jadi tidak ada klaim tampilan akhir.
 
 ## Dokumen
 
 - [Arsitektur mesin/style/ekspor](docs/ENGINE-v0.md)
-- [Telaah video dan pipeline V8, baca-saja](docs/REFERENCE-REVIEW.md)
+- [Status ekspor dan batas bukti](docs/EXPORT-STATUS.md)
+- [Telaah referensi V8, baca-saja](docs/REFERENCE-REVIEW.md)
 - [Panduan membuka bundel dari Android](docs/HP-QUICKSTART.md)
 - [Rencana tahap berikut](docs/IMPLEMENTATION-PLAN.md)
-- [Status kualitas ekspor yang benar-benar diuji](docs/EXPORT-STATUS.md)
-
-Studio dibangun maju per tahap; tidak menunggu pengujian HP berulang sebelum pekerjaan repo berjalan.

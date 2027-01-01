@@ -1,26 +1,24 @@
 # Rencana Studio Saku bertahap
 
-## Tahap 1, bukti jalur mesin (sedang berlangsung)
+## Milestone aktif, mesin penyutradaraan
 
-**Selesai di repo:** kontrak tunggal script-v0, validator/tes gratis, satu gaya 3D toon, sekolah 3D, kamera close/medium + two-shot dengan transisi halus, caption, HTML offline untuk HP, TTS lokal untuk pratinjau, dan WebM dengan rekaman lokal opsional. Naskahnya satu adegan 12 detik, dua tokoh SMA, jarak sopan dan tanpa sentuhan.
+**Selesai pada run ini:** audit kode read-only menemukan bahwa implementasi sebelumnya lebih dekat ke proof renderer WebGL: naskah hanya punya teks/mood/timing, sementara shot dan reaksi sebagian besar hard-coded. Ditambahkan jalur dalam satu `script-v0`: arc cerita, maksud/gaze/gesture dialog, beat reaksi → `src/machine/director.js` → adapter gaya. Tes compiler tidak membuka browser dan tidak mengulang uji WebGL.
 
-Keluaran disimpan privat di `Studio-Saku-Gudang/season-01/scene-001-preview.html`. Satu putaran validasi otomatis sudah dilakukan; detail hasil ada di `docs/EXPORT-STATUS.md`. Pekerjaan tidak lagi menunggu siklus uji HP berulang.
+**Belum tercapai:** belum ada bukti visual bahwa gesture baru terbaca romantis; ekspor real-time masih proof, bukan renderer final. Preview tidak diminta untuk dinilai sebelum acting backend benar-benar dibuktikan dan suara/timing tidak direpresentasikan secara keliru.
 
-## Tahap 2, rapikan mutu mesin
+## Langkah berikut
 
-- Tingkatkan stabilitas fps dan timing ekspor offline; jangan mengubah naskah↔gaya menjadi banyak kontrak.
-- Satu pass visual berbasis screenshot sudah merapikan framing/komposisi, proporsi seragam, roughness/material, cahaya, dan reaksi mikro. Minta satu penilaian terarah di HP sebelum menentukan revisi berikutnya, jangan iterasi kosmetik tanpa batas.
-- Jalur audio lokal gratis tanpa API sudah tersedia: file rekaman/voice-over pilihan pengguna dicampur ke WebM; TTS browser tetap hanya pratinjau. Uji sintetis membuktikan mux, bukan kualitas suara atau dukungan HP.
-- Tambah tes waktu, caption, format/rasio, blocking dan konsistensi POV.
+1. Verifikasi implementasi sutradara terhadap scene privat di Gudang dan cek hasil integrasi dengan satu pemeriksaan lokal yang bertujuan jelas, tanpa revisi kosmetik berulang. Catat shot/timing/action yang benar-benar dijalankan.
+2. Perkuat wajah/acting lewat kontrol ekspresi/style adapter (bukan tambah dekorasi WebGL): kapan mata bertemu, kapan menghindar, ekspresi saat mendengar, sinkron dialog/rekaman. Jangan mengklaim suara tersedia sebelum ada jalur lokal gratis yang teruji.
+3. Pilih jalur ekspor yang deterministik dan realistis untuk operasi HP gratis. Pertahankan WebGL sebagai preview sampai ada bukti renderer lebih baik yang memenuhi batas HP; tidak memakai cloud/API/kuota yang belum dipastikan.
+4. Implementasikan narasi POV cewek/cowok atas peristiwa yang sama dalam format naskah sebelum membangun episode/season penuh. Tetap satu kontrak script-v0.
+5. Baru setelah jalur 10–15 detik lolos timing, wajah/acting, suara dan ekspor nyata, rencanakan season 20–30 episode. Pembuka, titik balik, akhir harus ditentukan sebelum episode 1.
 
-## Tahap 3, fondasi produksi season
+## Batas keras
 
-Outline 20 episode sudah disimpan di Gudang; pembuka, titik balik dan akhir ditentukan sebelum episode penuh. POV cewek/cowok bergantian pada peristiwa yang sama. Ekspansi harus mematuhi batas romansa siswa: kata-kata/perhatian kecil saja, tanpa sentuhan mesra atau konten dewasa.
-
-## Yang tidak dikerjakan pada tahap ini
-
-- Tidak membangun lima gaya sekaligus. Gaya 2 tetap ditahan sampai gaya 1 mandiri 14 hari.
-- Tidak memakai Gemini key atau layanan V8, API berbayar, kredensial/secret, komputasi berbayar, atau kuota Today tanpa kepastian.
-- Tidak menyalin karakter, kostum, cerita, atau model dari V8.
-- Tidak menambah target/akun ke kontrak naskah. Mesin↔posting hanya video final + caption.
-- Tidak mempublikasikan atau mengirim konten.
+- Hanya `chakilpun-sys/Studio-Saku` dan `chakilpun-sys/Studio-Saku-Gudang`; repo V8 hanya baca-saja.
+- Tanpa Gemini key/V8, API berbayar, secret, layanan berbayar, unggah, hosting publik, atau posting.
+- Format naskah tetap satu-satunya kontrak mesin↔gaya; mesin↔posting hanya video final + caption.
+- Machine, style, posting target tetap terpisah; hanya satu gaya aktif dan gaya kedua tidak dibuat sebelum gaya pertama mandiri 14 hari.
+- Romansa tokoh sekolah hanya kata-kata, perhatian kecil, tatapan, jeda dan ekspresi; tidak ada sentuhan mesra/konten dewasa.
+- Tidak menyebut atau mengasumsikan sisa kuota Today.

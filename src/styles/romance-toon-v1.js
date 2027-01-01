@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const T = root.THREE;
+  const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   const mat = (color, roughness=0.62, metalness=0) => new T.MeshStandardMaterial({color,roughness,metalness});
   const sphere = new T.SphereGeometry(1,24,18);
   const capsule = (r,h,radial=12) => new T.CapsuleGeometry(r,h,5,radial);
@@ -75,21 +76,24 @@
     rootGroup.userData.rig={body,head,eyes,mouth,mouthBase:[mouth.scale.x,mouth.scale.y,mouth.position.y],arms,notebook,index};
     return rootGroup;
   }
-  function updateCharacter(actor,time,mood,speaking){
+  function updateCharacter(actor,time,mood,speaking,performance={}){
     const rig=actor.userData.rig; if(!rig) return;
     const breath=1+Math.sin(time*2.1+rig.index)*.012;
     rig.body.scale.y=breath;
+    const action=performance.action||'still',gaze=performance.gaze_target||'partner',span=Math.max(.001,(performance.end_second||time)-(performance.start_second||time));
+    const beat=clamp((time-(performance.start_second||time))/span,0,1),nod=Math.sin(Math.PI*beat);
     rig.head.rotation.z=(mood==='shy'?.032:mood==='sad'?-.03:0)+Math.sin(time*1.2+rig.index)*.009;
-    rig.head.rotation.x=(mood==='sad'?.035:mood==='hopeful'?.012:0)+(speaking?Math.sin(time*2.4+rig.index)*.012:0);
+    rig.head.rotation.x=(gaze==='down'||gaze==='prop'?.10:0)+(mood==='sad'?.035:mood==='hopeful'?.012:0)+(action==='look_down_at_prop'?.08:0)+(action==='small_nod'?nod*.06:0)+(speaking?Math.sin(time*2.4+rig.index)*.012:0);
+    rig.head.rotation.y=gaze==='away'?(rig.index===0?-.08:.08):gaze==='prop'?(rig.index===0?.035:-.035):0;
     rig.body.rotation.z=speaking?Math.sin(time*2.0+rig.index)*.012:Math.sin(time*1.1+rig.index)*.006;
     const blink=((time+1.3+rig.index*.7)%(4.1+rig.index*.43))<.14;
     rig.eyes.forEach(e=>{e.scale.y=blink?.12:1;});
     const amount=speaking?(0.55+0.45*Math.abs(Math.sin(time*17))):0.18;
-    rig.mouth.scale.x=rig.mouthBase[0]*(mood==='shy'?.8:mood==='hopeful'?1.25:1);
-    rig.mouth.scale.y=rig.mouthBase[1]*(speaking?0.8+amount*1.5:(mood==='hopeful'?1.2:.9));
+    rig.mouth.scale.x=rig.mouthBase[0]*(action==='small_smile'?1.35:(mood==='shy'?.9:mood==='hopeful'?1.08:1));
+    rig.mouth.scale.y=rig.mouthBase[1]*(speaking?0.8+amount*1.5:(action==='small_smile'?1.15:.92));
     rig.arms[0].rotation.z=-.13+(speaking?Math.sin(time*2.7+rig.index)*.045:0);
     rig.arms[1].rotation.z=.13+(speaking?Math.sin(time*2.2+rig.index)*.025:0);
-    if(rig.index===1) rig.notebook.rotation.z=-.12+(speaking?Math.sin(time*2.3)*.03:0);
+    if(rig.index===1){const close=action==='hold_prop_close';rig.notebook.position.set(close?.25:.30,close?1.04:.97,close?.34:.32);rig.notebook.rotation.z=-.12+(speaking?Math.sin(time*2.3)*.03:0)+(action==='small_nod'?.015:0);}
   }
   root.RomanceToonV1={makeCharacter,updateCharacter,styleName:'Romance Toon 1'};
 })(window);
