@@ -32,24 +32,57 @@ function makeRoom(scene){
   const T=window.THREE,group=new T.Group();
   const material=(color,roughness=.75,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
   const box=(w,h,d,color,x,y,z,roughness=.8)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),material(color,roughness));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m};
-  const floor=new T.Mesh(new T.PlaneGeometry(12,14),material('#8f8980',.76));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.03,-1);floor.receiveShadow=true;group.add(floor);
-  box(7,5,.18,'#c5c2b5',0,2.45,-3.9);box(.18,5,8,'#aeb7b5',-3.5,2.45,-.2);box(.18,5,8,'#b9bdb8',3.5,2.45,-.2);
-  // Rain-dimmed windows and a corridor perspective, with simple actual 3D architecture.
-  for(let i=0;i<3;i++){
+  const floor=new T.Mesh(new T.PlaneGeometry(12,14),material('#70746e',.56));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.03,-1);floor.receiveShadow=true;group.add(floor);
+  // Corridor shell in cool rain-muted tones so the warm key light still reads on the students.
+  box(7,5,.18,'#94a4a2',0,2.45,-3.9);box(.18,5,8,'#7d8f8f',-3.5,2.45,-.2);box(.18,5,8,'#899795',3.5,2.45,-.2);
+  // painted wainscot (dado) and chair rail along the back and side walls
+  box(7,.80,.05,'#5c7678',0,.60,-3.80,.7);box(7,.07,.09,'#d3ccba',0,1.03,-3.79,.5);box(7,.11,.07,'#4c6264',0,.15,-3.80,.7);
+  box(.05,.80,8,'#5c7678',-3.41,.60,-.2,.7);box(.05,.80,8,'#5c7678',3.41,.60,-.2,.7);
+  box(.06,.07,8,'#d3ccba',-3.40,1.03,-.2,.5);box(.06,.07,8,'#d3ccba',3.40,1.03,-.2,.5);
+  // Rain-dimmed windows with mullions, a corridor view and rain streaks on the glass.
+  for(let i=0;i<2;i++){
     const z=-3.79, x=-2.25+i*1.5;
-    box(1.28,1.75,.045,'#72939a',x,2.9,z,.62);box(1.34,.09,.08,'#d9d7cc',x,2.9,z+.04);box(.08,1.82,.08,'#d9d7cc',x,2.9,z+.04);
-    box(.025,1.62,.03,'#d9e1db',x,2.9,z+.09,.2);
+    box(1.28,1.75,.045,'#5b818c',x,2.92,z,.34);box(1.34,.09,.08,'#d6d2c4',x,2.92,z+.04);box(.08,1.82,.08,'#d6d2c4',x,2.92,z+.04);
+    box(1.28,.055,.07,'#d6d2c4',x,2.92,z+.045,.6);box(.05,1.75,.07,'#d6d2c4',x,2.92,z+.045,.6);
+    box(.025,1.62,.03,'#c5d6d6',x-.28,2.92,z+.09,.2);box(.025,1.0,.03,'#b3caca',x+.36,2.62,z+.09,.2);
   }
-  for(let i=0;i<5;i++){
-    const z=-2.8+i*1.35; box(.04,1.35,.82,'#878d8c',-3.37,1.55,z);box(.04,1.35,.82,'#909391',3.37,1.55,z);
+  // Classroom door on the back wall (centre-right), with frosted pane and handle.
+  box(1.04,2.14,.07,'#6e8688',1.05,1.06,-3.78,.6);
+  box(1.18,.10,.10,'#cfc7b4',1.05,2.17,-3.77,.5);box(.10,2.20,.10,'#cfc7b4',.46,1.08,-3.77,.5);box(.10,2.20,.10,'#cfc7b4',1.64,1.08,-3.77,.5);
+  box(.42,.66,.03,'#b7cfd0',1.05,1.58,-3.73,.22);
+  box(.035,.15,.05,'#c2bbab',1.41,1.02,-3.72,.32);
+  box(.34,.05,.05,'#d9d7cc',.72,.30,-3.70,.6);
+  // Round wall clock between the window and the door (hands fixed, stylised).
+  {const cz=-3.745,cx=.20,cy=3.44;const rim=box(0,0,0,'#39494d',cx,cy,cz,.5);rim.geometry=new T.CylinderGeometry(.17,.17,.05,28);rim.rotation.x=Math.PI/2;
+   const face=box(0,0,0,'#f2ecdc',cx,cy,cz+.03,.8);face.geometry=new T.CylinderGeometry(.145,.145,.02,28);face.rotation.x=Math.PI/2;
+   const h1=box(.014,.10,.012,'#2c3538',cx-.012,cy+.030,cz+.045,.6);h1.rotation.z=.55;
+   const h2=box(.018,.075,.012,'#2c3538',cx+.040,cy-.012,cz+.045,.6);h2.rotation.z=-1.15;
+   const dot=box(0,0,0,'#2c3538',cx,cy,cz+.05,.6);dot.geometry=new T.CylinderGeometry(.016,.016,.012,12);dot.rotation.x=Math.PI/2;}
+  // Cork notice board with paper sheets on the left of the back wall.
+  box(1.40,.90,.05,'#9b7551',-1.10,2.02,-3.80,.86);
+  box(1.48,.06,.07,'#cbbb9e',-1.10,2.49,-3.79,.55);box(1.48,.06,.07,'#cbbb9e',-1.10,1.55,-3.79,.55);
+  box(.06,.96,.07,'#cbbb9e',-1.82,2.02,-3.79,.55);box(.06,.96,.07,'#cbbb9e',-.38,2.02,-3.79,.55);
+  const notices=[[-.30,.20,.28,.36,'#f2ead6',-.05,.10],[.06,.24,.30,.38,'#e6ecec',.04,.03],[.36,.14,.26,.34,'#f5eedf',-.03,-.08],[-.24,-.14,.30,.26,'#e9dfc6',.07,.02],[.14,-.16,.34,.24,'#e2b5a6',.02,-.05]];
+  for(const n of notices){const p=box(n[2],n[3],.012,n[4],-1.10+n[0],2.02+n[1],-3.765,.9);p.castShadow=false;p.rotation.z=n[5];}
+  // Bank of student lockers along the left wall (louver slits and handles modelled, no textures).
+  for(let i=0;i<6;i++){
+    const z=-2.55+i*.60;
+    box(.36,1.30,.56,'#4d6c70',-3.23,1.04,z,.48);
+    box(.03,1.14,.47,'#5c8489',-3.045,1.04,z,.42);
+    box(.03,.028,.30,'#263a3d',-3.028,1.44,z,.8);box(.03,.028,.30,'#263a3d',-3.028,1.39,z,.8);
+    box(.03,.11,.035,'#c8c1b0',-3.022,1.02,z-.16,.34);
+    box(.03,.035,.10,'#d9d5c8',-3.026,1.62,z,.6);
   }
+  // Right wall: a long trophy/display shelf with small frames gives the corridor depth.
+  box(.08,.09,3.2,'#d3ccba',3.39,2.32,-1.2,.55);
+  for(let i=0;i<4;i++){const z=-2.45+i*.78;box(.05,.40,.34,'#a98c62',3.34,2.10,z,.6);box(.03,.30,.24,'#e7e2d2',3.31,2.10,z,.85);}
   // Warm ceiling lights, dark framing and rain streaks outside the glass.
   for(let i=0;i<3;i++){const z=-3.1+i*2.05;const lamp=box(.72,.06,.26,'#ffdda2',0,4.65,z,.2);lamp.material=new T.MeshBasicMaterial({color:'#ffe3b1'})}
   const rainMat=new T.MeshBasicMaterial({color:'#dce8e5',transparent:true,opacity:.42});
   for(let i=0;i<22;i++){const r=new T.Mesh(new T.BoxGeometry(.012,.16+(i%3)*.06,.012),rainMat);r.position.set(-2.95+(i%11)*.58,2.05+Math.floor(i/11)*.72,-3.72);r.userData.rain=i;group.add(r)}
-  // Soft colored reflection pools add warmth without image textures or external files.
-  const puddleMat=new T.MeshBasicMaterial({color:'#c6b59a',transparent:true,opacity:.12,side:T.DoubleSide});
-  for(let i=0;i<4;i++){const p=new T.Mesh(new T.CircleGeometry(.42+i*.08,24),puddleMat);p.rotation.x=-Math.PI/2;p.scale.set(1.5,.36,1);p.position.set(-1.4+i*.92,.005,-1.25+i*.34);group.add(p)}
+  // Soft wet-floor sheen pools (cool window tint) instead of image textures.
+  const puddleMat=new T.MeshBasicMaterial({color:'#cbdad8',transparent:true,opacity:.10,side:T.DoubleSide,depthWrite:false});
+  for(let i=0;i<5;i++){const p=new T.Mesh(new T.CircleGeometry(.40+i*.07,24),puddleMat);p.rotation.x=-Math.PI/2;p.scale.set(1.65,.34,1);p.position.set(-1.5+i*.80,.004,-1.05+i*.36);group.add(p)}
   return group;
 }
 function wrapWords(ctx,text,maxWidth){const words=String(text).toUpperCase().split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines.slice(0,3)}
@@ -63,17 +96,17 @@ function create(canvas,scene,ui){
   renderer.setPixelRatio(1);renderer.setSize(RENDER_W,RENDER_H,false);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   if('outputEncoding' in renderer&&T.sRGBEncoding)renderer.outputEncoding=T.sRGBEncoding;
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
-  const world=new T.Scene();world.background=new T.Color('#8b9698');world.fog=new T.Fog('#a9b1b0',10,20);
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.90;
+  const world=new T.Scene();world.background=new T.Color('#718083');world.fog=new T.Fog('#8a999a',10,20);
   // Image-based fill light generated locally from a procedural canvas (no files, no network).
   try{const pm=new T.PMREMGenerator(renderer);pm.compileEquirectangularShader();world.environment=pm.fromEquirectangular(window.RomanceToonV1.envTexture()).texture;pm.dispose();}catch(e){world.environment=null;}
   const camera=new T.PerspectiveCamera(31.5,W/H,.1,60);camera.position.set(0,1.25,5.35);camera.lookAt(0,0.62,0);
-  const hemi=new T.HemisphereLight('#dce8f2','#3a3634',.40);world.add(hemi);
-  const key=new T.DirectionalLight('#ffe0c4',2.55);key.position.set(-2.7,5.0,4.6);key.target.position.set(0,1.05,0);key.castShadow=true;
+  const hemi=new T.HemisphereLight('#d6e4f0','#33363a',.34);world.add(hemi);
+  const key=new T.DirectionalLight('#ffe4cf',2.25);key.position.set(-2.7,5.0,4.6);key.target.position.set(0,1.05,0);key.castShadow=true;
   key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-1.6;key.shadow.camera.right=1.6;key.shadow.camera.top=2.4;key.shadow.camera.bottom=-.6;key.shadow.camera.near=.5;key.shadow.camera.far=14;key.shadow.bias=-.0006;key.shadow.normalBias=.018;key.shadow.radius=3;
   world.add(key);world.add(key.target);
-  const fill=new T.DirectionalLight('#b6cfe4',.26);fill.position.set(3.2,2.4,3.2);world.add(fill);
-  const rim=new T.DirectionalLight('#a9d0e2',1.05);rim.position.set(2.6,3.8,-3.4);world.add(rim);
+  const fill=new T.DirectionalLight('#b6cfe4',.24);fill.position.set(3.2,2.4,3.2);world.add(fill);
+  const rim=new T.DirectionalLight('#a9d0e2',.95);rim.position.set(2.6,3.8,-3.4);world.add(rim);
   world.add(makeRoom(scene));
   const actors=scene.characters.map((c,i)=>window.RomanceToonV1.makeCharacter(c,i));actors.forEach(a=>world.add(a));
   // soft ambient-occlusion blob under each student (real key-light shadows are also enabled)

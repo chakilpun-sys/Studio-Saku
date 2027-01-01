@@ -68,7 +68,7 @@ def sha256(path: Path) -> str:
 
 
 def render(scene_path: Path, output: Path, fps: int, audio: Path | None,
-           announce: bool = True) -> dict[str, object]:
+           announce: bool = True, audio_meta: dict[str, object] | None = None) -> dict[str, object]:
     scene_path = scene_path.resolve(strict=True)
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +158,8 @@ def render(scene_path: Path, output: Path, fps: int, audio: Path | None,
         "video": {"path": output.name, "sha256": sha256(output), "bytes": output.stat().st_size,
                   "width": WIDTH, "height": HEIGHT, "fps": fps, "frames": count,
                   "duration_seconds": duration, "captions_burned_in": True},
-        "audio": {"included": audio is not None, "source": audio.name if audio is not None else None},
+        "audio": {"included": audio is not None, "source": audio.name if audio is not None else None,
+                  "voice": audio_meta},
         "probe": probed,
         "review": {"status": "pending", "required": True},
         "publishing": {"enabled": False, "status": "not_configured"},

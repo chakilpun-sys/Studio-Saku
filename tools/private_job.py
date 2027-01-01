@@ -20,6 +20,8 @@ from tools.record_factory_run import record  # noqa: E402
 from tools.render_scene import render  # noqa: E402
 
 JOB_KEYS = {"scene_path", "audio_path", "fps"}
+JOB_OPTIONAL_KEYS = {"voice"}
+VOICE_MODES = {"auto", "none"}
 
 
 def resolve_inside(root: Path, value: object) -> Path:
@@ -41,14 +43,17 @@ def load_job(gudang_root: Path) -> dict[str, object]:
     root = gudang_root.resolve(strict=True)
     job_path = resolve_inside(root, "factory/job.json")
     data = json.loads(job_path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or set(data) != JOB_KEYS:
-        raise ValueError("factory/job.json must contain exactly scene_path, audio_path, and fps")
+    if not isinstance(data, dict) or not JOB_KEYS <= set(data) or set(data) - JOB_KEYS - JOB_OPTIONAL_KEYS:
+        raise ValueError("factory/job.json must contain scene_path, audio_path, fps and optional voice")
+    voice = data.get("voice", "auto")
+    if voice not in VOICE_MODES:
+        raise ValueError("voice must be auto or none")
     fps = data["fps"]
     if not isinstance(fps, int) or isinstance(fps, bool) or not 1 <= fps <= 30:
         raise ValueError("fps must be an integer from 1 to 30")
     scene = resolve_inside(root, data["scene_path"])
     audio = None if data["audio_path"] is None else resolve_inside(root, data["audio_path"])
-    return {"scene_path": scene, "audio_path": audio, "fps": fps}
+    return {"scene_path": scene, "audio_path": audio, "fps": fps, "voice": voice}
 
 
 def render_private(
@@ -57,10 +62,26 @@ def render_private(
     engine_commit: str,
     run_id: str,
     run_attempt: int,
+    voice_model_dir: Path | None = None,
 ) -> dict:
     job = load_job(gudang_root)
+    audio = job["audio_path"]
+    audio_meta = None
+    if audio is None and job["voice"] == "auto":
+        if voice_model_dir is None:
+            raise ValueError("voice_model_dir is required for automatic voice")
+        from tools.voice_scene import VOICE_MODEL, build_dialogue
+        wav = out_path.parent / "dialogue.wav"
+        meta = build_dialogue(
+            job["scene_path"], wav,
+            model=Path(voice_model_dir) / VOICE_MODEL["onnx"],
+            config=Path(voice_model_dir) / VOICE_MODEL["config"],
+        )
+        audio = wav
+        audio_meta = {key: meta[key] for key in ("engine", "license", "voices", "line_count",
+                                                  "audio_seconds", "speech_seconds_total")}
     manifest = render(
-        job["scene_path"], out_path, job["fps"], job["audio_path"], announce=False,
+        job["scene_path"], out_path, job["fps"], audio, announce=False, audio_meta=audio_meta,
     )
     data = record(
         out_path.with_suffix(out_path.suffix + ".manifest.json"),
@@ -80,6 +101,7 @@ def render_private(
         "duration_seconds": video["duration_seconds"],
         "video_bytes": video["bytes"],
         "audio_included": data["audio"]["included"],
+        "voice_engine": audio_meta["engine"] if audio_meta else None,
         "private_output_ready": True,
     }
 
@@ -91,10 +113,12 @@ def main() -> int:
     parser.add_argument("--engine-commit", required=True)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--run-attempt", type=int, required=True)
+    parser.add_argument("--voice-model-dir", type=Path)
     args = parser.parse_args()
     try:
         result = render_private(
             args.gudang_root, args.out, args.engine_commit, args.run_id, args.run_attempt,
+            voice_model_dir=args.voice_model_dir,
         )
     except Exception as exc:
         print(f"private render failed: details redacted ({type(exc).__name__})", file=sys.stderr)

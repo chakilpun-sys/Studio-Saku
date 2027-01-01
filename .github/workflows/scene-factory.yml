@@ -11,6 +11,13 @@ on:
         options:
           - public_fixture
           - gudang_private
+  schedule:
+    # Polls the private Gudang job every 15 minutes; the plan job skips cheaply when nothing changed.
+    - cron: "*/15 * * * *"
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [gudang-job]
 
 permissions:
   contents: read
@@ -20,7 +27,67 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  render:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+      need_render: ${{ steps.plan.outputs.need_render }}
+      reason: ${{ steps.plan.outputs.reason }}
+    steps:
+      - name: Check out public engine
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Decide mode
+        id: mode
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.source || 'public_fixture' }}" = "public_fixture" ]; then
+            echo "mode=public_fixture" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=gudang_private" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require Gudang secret for private mode
+        if: ${{ steps.mode.outputs.mode == 'gudang_private' }}
+        env:
+          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GUDANG_TOKEN:-}" ]; then
+            echo "Private mode needs the repository secret GUDANG_TOKEN. Configure it securely in GitHub settings; never paste tokens into chat or workflow inputs." >&2
+            exit 1
+          fi
+
+      - name: Check out private Gudang for planning
+        if: ${{ steps.mode.outputs.mode == 'gudang_private' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: chakilpun-sys/Studio-Saku-Gudang
+          ref: main
+          token: ${{ secrets.GUDANG_TOKEN }}
+          path: private-gudang
+          persist-credentials: false
+
+      - name: Plan render (idempotent)
+        id: plan
+        if: ${{ steps.mode.outputs.mode == 'gudang_private' }}
+        run: |
+          set -euo pipefail
+          python3 tools/factory_auto.py plan --gudang-root private-gudang --github-output "$GITHUB_OUTPUT"
+
+      - name: Plan public fixture
+        id: plan_public
+        if: ${{ steps.mode.outputs.mode == 'public_fixture' }}
+        run: |
+          set -euo pipefail
+          echo "need_render=true" >> "$GITHUB_OUTPUT"
+
+  render-public:
+    needs: plan
+    if: ${{ needs.plan.outputs.mode == 'public_fixture' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,7 +111,6 @@ jobs:
           ffmpeg -version | head -n 1
 
       - name: Render public fixture only
-        if: ${{ inputs.source == 'public_fixture' }}
         run: |
           set -euo pipefail
           mkdir -p out-public
@@ -64,7 +130,6 @@ jobs:
             --source-kind public_fixture
 
       - name: Upload public fixture artifact
-        if: ${{ inputs.source == 'public_fixture' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: public-fixture-render-${{ github.run_id }}
@@ -73,19 +138,42 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-      - name: Check private mode secret is configured
-        if: ${{ inputs.source == 'gudang_private' }}
-        env:
-          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
+  render-private:
+    needs: plan
+    if: ${{ needs.plan.outputs.mode == 'gudang_private' && needs.plan.outputs.need_render == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out public engine
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline renderer and free Indonesian TTS dependencies
         run: |
           set -euo pipefail
-          if [ -z "${GUDANG_TOKEN:-}" ]; then
-            echo "Private mode needs the repository secret GUDANG_TOKEN. Configure it securely in GitHub settings; never paste tokens into chat or workflow inputs." >&2
-            exit 1
-          fi
+          python -m pip install --disable-pip-version-check -r requirements-render.txt -r requirements-tts.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          python -m playwright install --with-deps chromium
+          ffmpeg -version | head -n 1
+
+      - name: Download free Piper Indonesian voice (no API key)
+        run: |
+          set -euo pipefail
+          mkdir -p tts-voice
+          base="https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium"
+          curl -fsSL --retry 3 --retry-delay 2 "$base/id_ID-news_tts-medium.onnx" -o tts-voice/id_ID-news_tts-medium.onnx
+          curl -fsSL --retry 3 --retry-delay 2 "$base/id_ID-news_tts-medium.onnx.json" -o tts-voice/id_ID-news_tts-medium.onnx.json
+          curl -fsSL --retry 3 --retry-delay 2 "$base/MODEL_CARD" -o tts-voice/MODEL_CARD
+          ls -l tts-voice
 
       - name: Check out private Gudang for private render
-        if: ${{ inputs.source == 'gudang_private' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: chakilpun-sys/Studio-Saku-Gudang
@@ -94,8 +182,7 @@ jobs:
           path: private-gudang
           persist-credentials: false
 
-      - name: Render private scene without public artifact
-        if: ${{ inputs.source == 'gudang_private' }}
+      - name: Render private scene with automatic dialogue voice (no public artifact)
         run: |
           set -euo pipefail
           mkdir -p out-private
@@ -104,18 +191,57 @@ jobs:
             --out out-private/scene.mp4 \
             --engine-commit "$GITHUB_SHA" \
             --run-id "$GITHUB_RUN_ID" \
-            --run-attempt "$GITHUB_RUN_ATTEMPT"
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --voice-model-dir tts-voice
 
-      - name: Commit outputs to private Gudang
-        if: ${{ inputs.source == 'gudang_private' }}
+      - name: Commit outputs, state and report to private Gudang
         env:
           GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
         run: |
           set -euo pipefail
-          python tools/publish_private_render.py \
+          python tools/factory_auto.py finalize \
+            --gudang-root private-gudang \
             --video out-private/scene.mp4 \
             --manifest out-private/scene.mp4.manifest.json \
             --run-id "$GITHUB_RUN_ID" \
             --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --engine-commit "$GITHUB_SHA" \
+            --repo chakilpun-sys/Studio-Saku-Gudang \
+            --branch main
+
+  report-failure:
+    needs: [plan, render-private]
+    if: ${{ always() && needs.plan.outputs.mode == 'gudang_private' && (needs.plan.result == 'failure' || contains(fromJSON('["failure","cancelled"]'), needs.render-private.result)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out public engine
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Check out private Gudang to record the failure
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: chakilpun-sys/Studio-Saku-Gudang
+          ref: main
+          token: ${{ secrets.GUDANG_TOKEN }}
+          path: private-gudang
+          persist-credentials: false
+
+      - name: Record generic failure report (no dialogue or logs)
+        env:
+          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
+        run: |
+          set -euo pipefail
+          stage="render"
+          if [ "${{ needs.plan.result }}" != "success" ]; then stage="plan"; fi
+          python3 tools/factory_auto.py failure-report \
+            --gudang-root private-gudang \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --stage "$stage" \
             --repo chakilpun-sys/Studio-Saku-Gudang \
             --branch main

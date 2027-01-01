@@ -184,11 +184,11 @@ function makeMats(cfg){
     lip:std({color:cfg.lip,roughness:.50,envMapIntensity:.22}),
     lipDeep:std({color:cfg.lipDeep,roughness:.42}),
     mouth:std({color:'#34191d',roughness:.9}),
-    hair:new T.MeshPhysicalMaterial({color:cfg.hair,roughness:.44,map:A.hair,clearcoat:.3,clearcoatRoughness:.45,envMapIntensity:.85,side:T.DoubleSide}),
+    hair:new T.MeshPhysicalMaterial({color:cfg.hair,roughness:.64,map:A.hair,clearcoat:.08,clearcoatRoughness:.68,envMapIntensity:.18,side:T.DoubleSide}),
     brow:std({color:cfg.brow,roughness:.62,side:T.DoubleSide}),
     lash:std({color:'#17110f',roughness:.6,side:T.DoubleSide}),
-    shirt:cloth({color:cfg.girl?'#e4d9c7':'#b7c3cf',roughness:1.0,envMapIntensity:.35}),
-    shirtShade:cloth({color:cfg.girl?'#cbc1b0':'#9fadb9',roughness:1.0,envMapIntensity:.35}),
+    shirt:cloth({color:cfg.girl?'#e9e3d7':'#bccad6',roughness:1.0,envMapIntensity:.30}),
+    shirtShade:cloth({color:cfg.girl?'#cfc7b8':'#a3b2c0',roughness:1.0,envMapIntensity:.30}),
     accent:cloth({color:cfg.accent,side:T.DoubleSide}),
     navy:cloth({color:cfg.navy}),
     navyDark:cloth({color:cfg.navyDark}),
@@ -285,7 +285,7 @@ function buildFigure(cfg,M){
     // arms
     for(const s of [-1,1]){
       const a=buildArm(M,s,{upper:.24,fore:.215,rTop:.036,rElbow:.031,rWrist:.024,sf:.86,sleeveLen:.135,
-        sleeve:[[-.138,.050,.052],[-.128,.055,.057],[-.09,.058,.059],[-.035,.056,.057],[.015,.050,.052],[.030,.041,.043]]});
+        sleeve:[[-.136,.043,.045],[-.126,.046,.048],[-.09,.049,.051],[-.035,.049,.051],[.000,.047,.049],[.011,.039,.041],[.018,.026,.028]]});
       a.shoulder.position.set(s*cfg.shoulderX,cfg.shoulderY-W,0);torso.add(a.shoulder);arms.push(a);
     }
   } else {
@@ -297,7 +297,7 @@ function buildFigure(cfg,M){
     }
     add(lower,loft([[.84,.166,.104,0,0],[.92,.170,.110,0,0],[1.00,.158,.103,0,0],[1.065,.152,.100,0,0]],{seg:32}),M.navy);
     // shirt
-    add(torso,loft([[.982,.165,.111,0,0],[1.04,.159,.108,0,0],[1.10,.156,.107,0,0],[1.20,.168,.112,0,0],[1.28,.182,.116,0,0],[1.35,.192,.116,0,0],[1.405,.194,.108,0,0],[1.44,.166,.094,0,0],[1.465,.092,.076,0,0],[1.485,.058,.056,0,0]].map(r=>[r[0]-W,r[1],r[2],r[3],r[4]]),{seg:34}),M.shirt);
+    add(torso,loft([[.982,.165,.111,0,0],[1.04,.159,.108,0,0],[1.10,.156,.107,0,0],[1.20,.168,.112,0,0],[1.28,.182,.116,0,0],[1.345,.190,.116,0,0],[1.382,.190,.112,0,0],[1.412,.176,.107,0,0],[1.438,.148,.098,0,0],[1.460,.110,.085,0,0],[1.478,.076,.068,0,0],[1.492,.058,.056,0,0]].map(r=>[r[0]-W,r[1],r[2],r[3],r[4]]),{seg:34}),M.shirt);
     add(torso,strand([V(0,LY(.988),.1115),V(0,LY(1.04),.1085),V(0,LY(1.10),.1075),V(0,LY(1.20),.1135),V(0,LY(1.28),.1175),V(0,LY(1.35),.1175),V(0,LY(1.405),.1095),V(0,LY(1.44),.0955),V(0,LY(1.462),.078)],.0115,.0115,{flat:.3,steps:20}),M.shirtShade);
     const bz=[[1.03,.110],[1.10,.1085],[1.17,.111],[1.24,.1155],[1.31,.118],[1.372,.115]];
     for(const b of bz)add(torso,SPH,M.button,[0,LY(b[0]),b[1]+.002],[.007,.007,.004]);
@@ -311,7 +311,7 @@ function buildFigure(cfg,M){
     // arms
     for(const s of [-1,1]){
       const a=buildArm(M,s,{upper:.285,fore:.255,rTop:.043,rElbow:.037,rWrist:.029,sf:1,sleeveLen:.150,
-        sleeve:[[-.158,.055,.057],[-.12,.059,.061],[-.06,.062,.063],[.01,.058,.060],[.028,.047,.049]]});
+        sleeve:[[-.152,.046,.048],[-.12,.049,.051],[-.06,.051,.053],[-.004,.050,.052],[.008,.042,.044],[.016,.028,.030]]});
       a.shoulder.position.set(s*cfg.shoulderX,cfg.shoulderY-W,0);torso.add(a.shoulder);arms.push(a);
     }
     notebook=buildNotebook(M);
@@ -465,8 +465,8 @@ function buildHair(cfg,M,head){
 }
 
 /* ---------- character configs (adult proportions, metres) ---------- */
-const GIRL={girl:true,height:1.60,waistY:1.00,shoulderY:1.30,shoulderX:.158,headY:1.50,neckBase:1.345,
-  skin:'#d39a78',skinDeep:'#b47c5e',lip:'#ad5a67',lipDeep:'#8c4350',hair:'#44332f',brow:'#33262a',
+const GIRL={girl:true,height:1.60,waistY:1.00,shoulderY:1.285,shoulderX:.145,headY:1.50,neckBase:1.345,
+  skin:'#d6aa90',skinDeep:'#b68a72',lip:'#b26573',lipDeep:'#8c4350',hair:'#44332f',brow:'#33262a',
   accent:'#b06874',navy:'#2f4259',navyDark:'#243548',
   eye:{sep:.0315,y:.007,z:.079,w:.0200,h:.0122,d:.0115,iris:.0098,lidH:.0116,lowH:.0076,tilt:.05},
   ear:[.074,-.006,-.006,.008,.020,.014],
@@ -474,8 +474,8 @@ const GIRL={girl:true,height:1.60,waistY:1.00,shoulderY:1.30,shoulderX:.158,head
   nose:[[.022,.0050,.0052,.0895],[.008,.0060,.0066,.0915],[-.006,.0074,.0082,.0945],[-.020,.0090,.0100,.0975],[-.032,.0115,.0112,.1000],[-.041,.0125,.0100,.0975],[-.046,.0090,.0060,.0915]],
   mouthY:-.064,mouthZ:.0885,browY:.035,browSize:.92,
   neck:[[1.315,.060,.056,.004],[1.37,.047,.048,.002],[1.445,.047,.048,0]]};
-const BOY={girl:false,height:1.76,waistY:1.06,shoulderY:1.425,shoulderX:.188,headY:1.645,neckBase:1.47,
-  skin:'#b9815f',skinDeep:'#996650',lip:'#96524f',lipDeep:'#753f3d',hair:'#353a43',brow:'#22242a',
+const BOY={girl:false,height:1.76,waistY:1.06,shoulderY:1.395,shoulderX:.160,headY:1.645,neckBase:1.47,
+  skin:'#bd957d',skinDeep:'#9e7a66',lip:'#9c5b59',lipDeep:'#753f3d',hair:'#353a43',brow:'#22242a',
   accent:'#5a878c',navy:'#2c3e54',navyDark:'#203045',
   eye:{sep:.0335,y:.008,z:.085,w:.0195,h:.0118,d:.0110,iris:.0094,lidH:.0108,lowH:.0072,tilt:.03},
   ear:[.082,.000,-.004,.009,.024,.016],
@@ -585,7 +585,7 @@ function updateCharacter(actor,time,mood,speaking,performance){
       }
     }
     if(rig.notebook){
-      rig.notebook.position.set(.125,(1.215+.045*c+.006*Math.sin(t*1.4+ph))-W,.150-.012*c);
+      rig.notebook.position.set(.125,(1.245+.045*c+.006*Math.sin(t*1.4+ph))-W,.150-.012*c);
       rig.notebook.rotation.set(-.22-.10*c,-.30+.06*c,.08);
     }
   }
