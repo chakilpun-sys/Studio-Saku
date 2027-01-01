@@ -182,9 +182,9 @@ function makeMats(cfg){
     skin:std({color:cfg.skin,roughness:.78,map:A.skin,envMapIntensity:.10}),
     skinSoft:std({color:cfg.skin,roughness:1.0,map:A.skin,envMapIntensity:.0}),
     skinDeep:std({color:cfg.skinDeep,roughness:.66,map:A.skin}),
-    lip:std({color:cfg.lip,roughness:.68,envMapIntensity:.10}),
-    lipDeep:std({color:cfg.lipDeep,roughness:.60,envMapIntensity:.08}),
-    teeth:std({color:'#e6dccd',roughness:.42,envMapIntensity:.18}),
+    lip:std({color:cfg.lip,roughness:.86,envMapIntensity:.03}),
+    lipDeep:std({color:cfg.lipDeep,roughness:.82,envMapIntensity:.03}),
+    teeth:std({color:'#ddd1c0',roughness:.55,envMapIntensity:.10}),
     mouth:std({color:'#34191d',roughness:.9}),
     hair:new T.MeshPhysicalMaterial({color:cfg.hair,roughness:.64,map:A.hair,clearcoat:.08,clearcoatRoughness:.68,envMapIntensity:.18,side:T.DoubleSide}),
     brow:std({color:cfg.brow,roughness:.62,side:T.DoubleSide}),
@@ -343,11 +343,10 @@ function buildHead(cfg,M){
   // nose
   add(head,loft(cfg.nose,{seg:20}),M.skinSoft);
   // alar wings (blend into the tip) + subtle nostrils
-  const wing=girl?[.0104,-.0318,.0936,.0052,.0044,.0040]:[.0122,-.0338,.0990,.0060,.0050,.0046];
-  const no=girl?[-.0448,.1008,.0078,.0015,.0009]:[-.0458,.1042,.0090,.0017,.0010];
+  const wing=girl?[.0086,-.0328,.0928,.0042,.0034,.0032]:[.0100,-.0348,.0972,.0050,.0040,.0038];
+  const no=girl?[-.0426,.0994,.0066,.0013,.0007]:[-.0438,.1026,.0076,.0015,.0008];
   for(const s of [-1,1]){
-    ball(head,M.skinSoft,[s*wing[0],wing[1],wing[2]],[wing[3],wing[4],wing[5]]);
-    ball(head,M.nostril,[s*no[2],no[0],no[1]],[no[3],no[4],no[3]*1.4]);
+    ball(head,M.nostril,[s*no[2],no[0],no[1]+.0008],[no[3],no[4],no[3]*1.1]);
   }
   // ears
   const ear=cfg.ear;
@@ -388,16 +387,16 @@ function buildHead(cfg,M){
     brows.push(bg);
   }
   // mouth
-  const mg=new T.Group();mg.position.set(0,cfg.mouthY,cfg.mouthZ);head.add(mg);
+  const mg=new T.Group();mg.userData.baseZ=headSurfaceZ(cfg,0,cfg.mouthY)+.0050;mg.position.set(0,cfg.mouthY,mg.userData.baseZ);head.add(mg);
   const ls=cfg.lipScale||1;
   const cav=ball(mg,M.mouth,[0,-.0016,-.0012],[.0158*ls,.0031,.0044]);
-  const upL=ball(mg,M.lip,[-.0074*ls,.0022,.0014],[.0098*ls,.0024,.0044],[0,0,-.12]);
-  const upR=ball(mg,M.lip,[.0074*ls,.0022,.0014],[.0098*ls,.0024,.0044],[0,0,.12]);
-  const low=ball(mg,M.lip,[0,-.0034,.0013],[.0158*ls,.0033,.0050]);
+  const upL=ball(mg,M.lip,[-.0058*ls,.0021,.0006],[.0106*ls,.0022,.0036],[0,0,-.06]);
+  const upR=ball(mg,M.lip,[.0058*ls,.0021,.0006],[.0106*ls,.0022,.0036],[0,0,.06]);
+  const low=ball(mg,M.lip,[0,-.0031,.0007],[.0150*ls,.0029,.0040]);
   const teeth=ball(mg,M.teeth,[0,.0004,.0022],[.0122*ls,.0020,.0032]);teeth.visible=false;
-  add(mg,strand([V(-.0160*ls,-.0010,.0032),V(-.0072,.0004,.0046),V(0,.0002,.0052),V(.0072,.0004,.0046),V(.0160*ls,-.0010,.0032)],.00062,.00062,{flat:.6,steps:12,radial:6}),M.lipDeep);
+  add(mg,strand([V(-.0142*ls,-.0008,.0026),V(-.0064,.0002,.0036),V(0,.0001,.0040),V(.0064,.0002,.0036),V(.0142*ls,-.0008,.0026)],.00046,.00046,{flat:.6,steps:12,radial:6}),M.lipDeep);
   const corners=[];
-  for(const s of [-1,1])corners.push(ball(mg,M.lipDeep,[s*.0184*ls,-.0008,.0010],[.0027,.0021,.0030]));
+  for(const s of [-1,1])corners.push(ball(mg,M.lipDeep,[s*.0170*ls,-.0008,.0006],[.0023,.0018,.0026]));
   mg.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   // blush planes
   for(const s of [-1,1]){
@@ -473,23 +472,23 @@ function buildHair(cfg,M,head){
 }
 
 /* ---------- character configs (adult proportions, metres) ---------- */
-const GIRL={girl:true,height:1.60,waistY:1.00,shoulderY:1.285,shoulderX:.132,headY:1.50,neckBase:1.345,lipScale:1.06,
-  skin:'#d6aa90',skinDeep:'#b68a72',lip:'#b06e72',lipDeep:'#8b4d52',hair:'#44332f',brow:'#33262a',
+const GIRL={girl:true,height:1.60,waistY:1.00,shoulderY:1.285,shoulderX:.132,headY:1.50,neckBase:1.345,lipScale:1.30,
+  skin:'#d6aa90',skinDeep:'#b68a72',lip:'#9e575d',lipDeep:'#7c3c43',hair:'#44332f',brow:'#33262a',
   accent:'#b06874',navy:'#2f4259',navyDark:'#243548',
   eye:{sep:.0315,y:.007,z:.079,w:.0204,h:.0130,d:.0115,iris:.0105,lidH:.0122,lowH:.0080,tilt:.05},
   ear:[.074,-.006,-.006,.008,.020,.014],
   head:[[-.116,.020,.028,.042],[-.106,.040,.050,.030],[-.084,.057,.070,.016],[-.050,.069,.084,.006],[-.018,.075,.091,.003],[.010,.077,.093,0],[.045,.075,.091,0],[.080,.062,.078,-.004],[.104,.040,.052,-.008],[.118,.014,.017,-.010]],
-  nose:[[.022,.0050,.0052,.0895],[.008,.0060,.0066,.0915],[-.006,.0074,.0082,.0945],[-.020,.0090,.0100,.0975],[-.032,.0115,.0112,.1000],[-.041,.0125,.0100,.0975],[-.046,.0090,.0060,.0915]],
-  mouthY:-.064,mouthZ:.0885,browY:.035,browSize:.92,
+  nose:[[.022,.0048,.0048,.0890],[.008,.0056,.0058,.0902],[-.006,.0066,.0066,.0920],[-.020,.0080,.0076,.0940],[-.032,.0096,.0084,.0955],[-.040,.0098,.0070,.0938],[-.046,.0074,.0044,.0898]],
+  mouthY:-.0685,mouthZ:.0868,browY:.035,browSize:.92,
   neck:[[1.315,.060,.056,.004],[1.37,.047,.048,.002],[1.445,.047,.048,0]]};
-const BOY={girl:false,height:1.76,waistY:1.06,shoulderY:1.395,shoulderX:.148,headY:1.645,neckBase:1.47,lipScale:.93,
-  skin:'#bd957d',skinDeep:'#9e7a66',lip:'#9c6560',lipDeep:'#7a4643',hair:'#353a43',brow:'#202228',
+const BOY={girl:false,height:1.76,waistY:1.06,shoulderY:1.395,shoulderX:.148,headY:1.645,neckBase:1.47,lipScale:1.16,
+  skin:'#bd957d',skinDeep:'#9e7a66',lip:'#91524b',lipDeep:'#6d3934',hair:'#353a43',brow:'#202228',
   accent:'#5a878c',navy:'#2c3e54',navyDark:'#203045',
   eye:{sep:.0335,y:.008,z:.085,w:.0199,h:.0126,d:.0110,iris:.0101,lidH:.0116,lowH:.0078,tilt:.03},
   ear:[.082,.000,-.004,.009,.024,.016],
   head:[[-.124,.026,.034,.044],[-.116,.048,.060,.034],[-.096,.066,.080,.020],[-.060,.079,.092,.008],[-.020,.083,.097,.003],[.010,.084,.098,0],[.048,.082,.095,0],[.086,.068,.083,-.004],[.112,.044,.058,-.008],[.126,.014,.018,-.010]],
-  nose:[[.028,.0055,.0056,.093],[.012,.0066,.0072,.096],[-.004,.0082,.0090,.0995],[-.020,.0100,.0110,.103],[-.033,.0128,.0125,.1060],[-.042,.0140,.0112,.1030],[-.047,.0100,.0066,.0965]],
-  mouthY:-.072,mouthZ:.0975,browY:.042,browSize:1.08,
+  nose:[[.028,.0052,.0050,.0925],[.012,.0062,.0062,.0945],[-.004,.0074,.0074,.0965],[-.020,.0090,.0086,.0985],[-.033,.0108,.0096,.1002],[-.042,.0112,.0080,.0982],[-.047,.0084,.0050,.0948]],
+  mouthY:-.0765,mouthZ:.0958,browY:.042,browSize:1.08,
   neck:[[1.43,.066,.060,.004],[1.50,.054,.054,.002],[1.585,.052,.052,0]]};
 
 function makeCharacter(character,index){
@@ -563,15 +562,15 @@ function updateCharacter(actor,time,mood,speaking,performance){
   const m=face.mouth,sm=smile,wr=worry,ls=cfg.lipScale||1;
   const spread=sm*.17+Math.max(0,wide)*.13,round=Math.max(0,-wide)*.16;
   m.group.scale.x=1+spread-round-wr*.08;
-  m.group.position.z=round*.0032;
-  m.low.position.y=-.0034-open*.0138+sm*.0012-wr*.0010-round*.0010;
-  m.low.scale.set(.0176*ls*(1-wr*.05),.0038*(1+open*.60),.0056);
+  m.group.position.z=(m.group.userData.baseZ||0)+round*.0032;
+  m.low.position.y=-.0031-open*.0142+sm*.0012-wr*.0010-round*.0010;
+  m.low.scale.set(.0176*ls*(1-wr*.05),.0036*(1+open*.72),.0046);
   m.upL.position.y=.0022+sm*.0014+open*.0007;m.upR.position.y=m.upL.position.y;
   m.upL.position.x=-.0082*ls*(1+spread*.5-round*.3);m.upR.position.x=-m.upL.position.x;
-  m.cav.scale.set(.0158*ls*(1+spread*.5-round*.5),.0031+open*.0108,.0044);
-  m.cav.position.y=-.0016-open*.0064;
+  m.cav.scale.set(.0162*ls*(1+spread*.5-round*.5),.0032+open*.0122,.0044);
+  m.cav.position.y=-.0016-open*.0078;
   const showTeeth=open>.07||sm>.45;m.teeth.visible=showTeeth;
-  if(showTeeth){m.teeth.scale.set(.0124*ls*(1+spread*.45-round*.45),.0016+open*.0024+sm*.0008,.0032);m.teeth.position.set(0,.0003-open*.0014,.0024);}
+  if(showTeeth){m.teeth.scale.set(.0128*ls*(1+spread*.45-round*.45),.0016+open*.0030+sm*.0008,.0032);m.teeth.position.set(0,.0002-open*.0010,.0026);}
   for(let k=0;k<2;k++){const s=k===0?-1:1;m.corners[k].position.y=sm*.0022-wr*.0028-open*.0007;m.corners[k].position.x=s*.0186*ls*(1+spread*.6-round*.4);}
   rig.blushMat.opacity=.09+.15*sm+.08*hopeful+.08*shy;
 

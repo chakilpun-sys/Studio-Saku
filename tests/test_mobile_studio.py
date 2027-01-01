@@ -68,6 +68,14 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertIn("MIT License", license_text)
         self.assertTrue((ROOT / "vendor" / "three.min.js").stat().st_size > 500_000)
 
+    def test_mouth_group_stays_on_face_surface_every_frame(self):
+        """Regresi v1.3: posisi z grup mulut dulu ditimpa `round*.0032` tiap frame
+        sehingga bibir tenggelam di dalam wajah dan mulut tak terlihat."""
+        style = (ROOT / "src" / "styles" / "romance-toon-v1.js").read_text(encoding="utf-8")
+        self.assertIn("mg.userData.baseZ=headSurfaceZ(cfg,0,cfg.mouthY)+.0050", style)
+        self.assertIn("m.group.position.z=(m.group.userData.baseZ||0)+round*.0032", style)
+        self.assertNotIn("m.group.position.z=round*.0032", style)
+
 
 if __name__ == "__main__":
     unittest.main()
