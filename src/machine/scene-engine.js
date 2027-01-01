@@ -48,7 +48,9 @@ function makeRoom(scene){
 }
 function wrapWords(ctx,text,maxWidth){const words=String(text).toUpperCase().split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines.slice(0,3)}
 function create(canvas,scene,ui){
-  const W=720,H=1280,RENDER_W=540,RENDER_H=960,renderer=new T.WebGLRenderer({canvas:ui.glCanvas,antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
+  const W=720,H=1280,renderer=new T.WebGLRenderer({canvas:ui.glCanvas,antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
+  const gl=renderer.getContext(),debugInfo=gl.getExtension('WEBGL_debug_renderer_info'),rendererName=debugInfo?gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL):'';
+  const softwareRaster=/swiftshader|llvmpipe|software raster/i.test(rendererName),RENDER_W=softwareRaster?360:540,RENDER_H=softwareRaster?640:960;
   renderer.setPixelRatio(1);renderer.setSize(RENDER_W,RENDER_H,false);renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
   const world=new T.Scene();world.background=new T.Color('#b4a38d');world.fog=new T.Fog('#b8aa97',8,17);
   const camera=new T.PerspectiveCamera(34,W/H,.1,50);camera.position.set(0,1.7,7);camera.lookAt(0,1.3,0);

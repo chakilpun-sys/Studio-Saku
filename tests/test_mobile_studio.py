@@ -33,6 +33,8 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertIn("createMediaStreamDestination()", html)
         self.assertIn("audioTracks.forEach(t=>stream.addTrack(t))", html)
         self.assertIn("codecs=vp9,opus", html)
+        self.assertIn("softwareRaster?360:540", html)
+        self.assertIn("softwareRaster?640:960", html)
         self.assertNotRegex(html, r'<script\b[^>]*\bsrc\s*=')
         self.assertNotRegex(html, r'<link\b[^>]*\bhref\s*=')
 

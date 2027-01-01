@@ -11,7 +11,7 @@
 
 ## Uji ekspor audio terarah
 
-Jalur audio digabungkan sebagai trek WebM opsional. Tes end-to-end satu kali pada Chromium 156 headless/SwiftShader dengan file uji lokal sintetis menghasilkan WebM 720×1280 berisi VP9 + Opus; FFmpeg 5.1 mendekode keduanya dan mendeteksi audio non-senyap (mean −21.2 dB). Ini membuktikan rute file→Web Audio→MediaRecorder→WebM pada lingkungan uji, bukan kualitas dialog atau kompatibilitas HP pengguna. Render software sangat tersendat: hasil 12.61 dtk hanya 32 frame, jauh dari 24 fps nominal; perlu GPU/perangkat HP dan optimasi sebelum klaim mutu produksi.
+Jalur audio digabungkan sebagai trek WebM opsional. Tes end-to-end satu kali pada Chromium 156 headless/SwiftShader dengan file uji lokal sintetis menghasilkan WebM 720×1280 berisi VP9 + Opus; FFmpeg 5.1 mendekode keduanya dan mendeteksi audio non-senyap (mean −21.2 dB). Ini membuktikan rute file→Web Audio→MediaRecorder→WebM pada lingkungan uji, bukan kualitas dialog atau kompatibilitas HP pengguna. Render 540×960 software awal sangat tersendat: 12.61 dtk hanya 32 frame. Eksperimen terarah pada 360×640 menghasilkan 49 frame pada adegan/audio yang sama. Karena itu build baru otomatis memilih 360×640 untuk SwiftShader/llvmpipe, sedangkan hardware tetap 540×960; video tetap 720×1280. Perbaikan ini nyata namun belum mendekati 24 fps nominal, jadi perlu GPU/perangkat HP dan optimasi sebelum klaim mutu produksi.
 
 ## Uji ekspor visual sebelumnya (video senyap)
 

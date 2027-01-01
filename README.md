@@ -19,7 +19,7 @@ Studio Saku mulai dibangun bertahap sebagai mesin produksi cerita 3D yang bisa d
 - Fixture publik untuk tes: [`fixtures/contract-example.json`](fixtures/contract-example.json). Naskah asli proof hanya disimpan di Gudang privat; naskah itu tidak masuk repo mesin publik.
 - Bundel HP uji ada di repo privat [`Studio-Saku-Gudang/season-01/scene-001-preview.html`](https://github.com/chakilpun-sys/Studio-Saku-Gudang/blob/main/season-01/scene-001-preview.html).
 
-Bundel menampilkan adegan 3D nyata secara lokal. TTS browser tetap hanya pratinjau. Untuk suara di video, pilih satu rekaman dialog/voice-over dari HP; mesin merutekannya lokal ke audio WebM bersama gambar+caption, tanpa mengunggah file. Tanpa file, WebM tetap senyap. Ini belum MP4 dan belum karakter produksi/manual-rig; kompatibilitas ekspor audio di HP belum diverifikasi.
+Bundel menampilkan adegan 3D nyata secara lokal. TTS browser tetap hanya pratinjau. Untuk suara di video, pilih satu rekaman dialog/voice-over dari HP; mesin merutekannya lokal ke audio WebM bersama gambar+caption, tanpa mengunggah file. Tanpa file, WebM tetap senyap. Ini belum MP4 dan belum karakter produksi/manual-rig; kompatibilitas ekspor audio di HP belum diverifikasi. Renderer software otomatis memakai resolusi internal lebih rendah untuk mengurangi beban, sedangkan ukuran WebM tetap 720×1280; ini membantu, tetapi belum mencapai gerak 24 fps di headless.
 
 ## Build dan tes gratis
 
