@@ -1,0 +1,2 @@
+# Browser automation is used only on a private GitHub Actions runner for deterministic frame capture.
+playwright==1.66.1

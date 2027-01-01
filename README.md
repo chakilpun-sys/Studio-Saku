@@ -43,3 +43,7 @@ Builder memakai berkas yang sudah ada; tidak mengunduh dependency saat runtime. 
 - [Telaah referensi V8, baca-saja](docs/REFERENCE-REVIEW.md)
 - [Panduan membuka bundel dari Android](docs/HP-QUICKSTART.md)
 - [Rencana tahap berikut](docs/IMPLEMENTATION-PLAN.md)
+
+## Pabrik cloud (arah produksi)
+
+HP adalah studio kendali; render final direncanakan pada GitHub Actions privat di Gudang, bukan pada HP. Lihat [arsitektur pabrik](docs/FACTORY-ARCHITECTURE.md) dan [roadmap berbasis hasil](docs/FACTORY-ROADMAP.md). Renderer timestamp-stepped offline tersedia di `tools/render_scene.py`, tetapi belum ada hasil MP4 Actions yang tervalidasi. Jangan menjalankan workflow private sebelum usage/budget akun diverifikasi. Tidak ada Gemini/API, audio otomatis, Cloudflare deployment, atau posting yang aktif.
