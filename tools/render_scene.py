@@ -67,7 +67,8 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def render(scene_path: Path, output: Path, fps: int, audio: Path | None) -> dict[str, object]:
+def render(scene_path: Path, output: Path, fps: int, audio: Path | None,
+           announce: bool = True) -> dict[str, object]:
     scene_path = scene_path.resolve(strict=True)
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -164,9 +165,11 @@ def render(scene_path: Path, output: Path, fps: int, audio: Path | None) -> dict
     }
     manifest_path = output.with_suffix(output.suffix + ".manifest.json")
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"ok": True, "scene_id": scene["scene_id"], "frames": count,
-                      "duration_seconds": duration, "video_bytes": output.stat().st_size,
-                      "audio_included": audio is not None, "manifest": manifest_path.name}, ensure_ascii=False))
+    if announce:
+        # Do not echo scene_id: private mode must keep story metadata out of public logs.
+        print(json.dumps({"ok": True, "frames": count,
+                          "duration_seconds": duration, "video_bytes": output.stat().st_size,
+                          "audio_included": audio is not None, "manifest": manifest_path.name}, ensure_ascii=False))
     return manifest
 
 
@@ -176,11 +179,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, help="output MP4 path")
     parser.add_argument("--fps", type=int, default=24, help="output frame rate, 1-30 (default: 24)")
     parser.add_argument("--audio", type=Path, help="optional local dialogue/voiceover audio; absent means silent video")
+    parser.add_argument("--redact-errors", action="store_true",
+                        help="never print exception details; use when private scene data is in the workspace")
     args = parser.parse_args(argv)
     try:
         render(args.scene, args.out, args.fps, args.audio)
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-        print(f"render failed: {exc}", file=sys.stderr)
+    except Exception as exc:
+        if args.redact_errors:
+            print(f"render failed: details redacted ({type(exc).__name__})", file=sys.stderr)
+        else:
+            print(f"render failed: {exc}", file=sys.stderr)
         return 1
     return 0
 

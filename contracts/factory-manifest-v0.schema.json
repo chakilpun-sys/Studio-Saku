@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/chakilpun-sys/Studio-Saku/blob/main/contracts/factory-manifest-v0.schema.json",
+  "title": "Studio Saku render manifest v0 (operational metadata, not story contract)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "scene_id", "contract", "renderer", "video", "audio", "probe", "pipeline", "review", "publishing"],
+  "properties": {
+    "format": {"const": "studio-render-v0"},
+    "scene_id": {"type": "string", "minLength": 1},
+    "contract": {"const": "script-v0/0.1"},
+    "renderer": {"type": "string", "minLength": 1},
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "bytes", "width", "height", "fps", "frames", "duration_seconds", "captions_burned_in"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "width": {"const": 720},
+        "height": {"const": 1280},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 30},
+        "frames": {"type": "integer", "minimum": 1},
+        "duration_seconds": {"type": "number", "minimum": 10, "maximum": 15},
+        "captions_burned_in": {"const": true}
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["included", "source"],
+      "properties": {
+        "included": {"type": "boolean"},
+        "source": {"type": ["string", "null"]}
+      }
+    },
+    "probe": {"type": "object"},
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "source_repo", "workflow", "source_kind", "run_id", "run_attempt", "engine_commit", "scene_sha256", "artifact_retention_days"],
+      "properties": {
+        "schema": {"const": "factory-run-v0"},
+        "source_repo": {"const": "chakilpun-sys/Studio-Saku"},
+        "workflow": {"const": "Scene factory"},
+        "source_kind": {"enum": ["public_fixture", "private_gudang"]},
+        "run_id": {"type": "string", "pattern": "^[0-9]+$"},
+        "run_attempt": {"type": "integer", "minimum": 1},
+        "engine_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "scene_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "artifact_retention_days": {"type": ["integer", "null"], "minimum": 1, "maximum": 30}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "required"],
+      "properties": {
+        "status": {"const": "pending"},
+        "required": {"const": true}
+      }
+    },
+    "publishing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "status"],
+      "properties": {
+        "enabled": {"const": false},
+        "status": {"const": "not_configured"}
+      }
+    }
+  }
+}

@@ -49,6 +49,11 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertIn("skin=mat(girl?'#c98563':'#ad7459',.82)", style)
         self.assertIn("const head=new T.Group(); head.position.set(0,1.89,0)", style)
 
+    def test_caption_speaker_label_is_positioned_above_wrapped_caption(self):
+        engine = (ROOT / "src" / "machine" / "scene-engine.js").read_text(encoding="utf-8")
+        self.assertIn("const startY=base-(lines.length-1)*42;const nameY=Math.max(pad+90,startY-48)", engine)
+        self.assertNotIn("fillText(name,W/2,H-250)", engine)
+
     def test_local_three_license_is_present(self):
         license_text = (ROOT / "vendor" / "THREE-LICENSE.txt").read_text(encoding="utf-8")
         self.assertIn("MIT License", license_text)

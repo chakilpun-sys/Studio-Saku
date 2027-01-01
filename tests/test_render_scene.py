@@ -1,7 +1,10 @@
+import contextlib
+import io
+import tempfile
 import unittest
 from pathlib import Path
 
-from tools.render_scene import ffmpeg_command, frame_count
+from tools.render_scene import ffmpeg_command, frame_count, main
 
 
 class RenderSceneTests(unittest.TestCase):
@@ -29,6 +32,17 @@ class RenderSceneTests(unittest.TestCase):
         self.assertIn("apad", cmd)
         self.assertIn("aac", cmd)
         self.assertNotIn("-an", cmd)
+
+    def test_redacted_error_does_not_echo_private_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            missing = Path(temp) / "private-season-name.json"
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                code = main(["--scene", str(missing), "--out", str(Path(temp) / "out.mp4"),
+                             "--redact-errors"])
+            self.assertEqual(code, 1)
+            self.assertIn("details redacted", stderr.getvalue())
+            self.assertNotIn("private-season-name", stderr.getvalue())
 
 
 if __name__ == "__main__":

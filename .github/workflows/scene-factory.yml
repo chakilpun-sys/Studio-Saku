@@ -1,0 +1,119 @@
+name: Scene factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "public_fixture renders public neutral fixture; gudang_private requires GUDANG_TOKEN secret"
+        required: true
+        default: public_fixture
+        type: choice
+        options:
+          - public_fixture
+          - gudang_private
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-saku-scene-factory
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out public engine
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline renderer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -r requirements-render.txt
+          python -m playwright install --with-deps chromium
+          ffmpeg -version | head -n 1
+
+      - name: Render public fixture only
+        if: ${{ inputs.source == 'public_fixture' }}
+        run: |
+          set -euo pipefail
+          mkdir -p out-public
+          python tools/render_scene.py \
+            --scene fixtures/contract-example.json \
+            --out out-public/scene.mp4 \
+            --fps 24
+          python tools/record_factory_run.py \
+            --manifest out-public/scene.mp4.manifest.json \
+            --scene fixtures/contract-example.json \
+            --engine-commit "$GITHUB_SHA" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --retention-days 3 \
+            --source-repo "$GITHUB_REPOSITORY" \
+            --workflow "Scene factory" \
+            --source-kind public_fixture
+
+      - name: Upload public fixture artifact
+        if: ${{ inputs.source == 'public_fixture' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-fixture-render-${{ github.run_id }}
+          path: out-public/
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Check private mode secret is configured
+        if: ${{ inputs.source == 'gudang_private' }}
+        env:
+          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GUDANG_TOKEN:-}" ]; then
+            echo "Private mode needs the repository secret GUDANG_TOKEN. Configure it securely in GitHub settings; never paste tokens into chat or workflow inputs." >&2
+            exit 1
+          fi
+
+      - name: Check out private Gudang for private render
+        if: ${{ inputs.source == 'gudang_private' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: chakilpun-sys/Studio-Saku-Gudang
+          ref: main
+          token: ${{ secrets.GUDANG_TOKEN }}
+          path: private-gudang
+          persist-credentials: false
+
+      - name: Render private scene without public artifact
+        if: ${{ inputs.source == 'gudang_private' }}
+        run: |
+          set -euo pipefail
+          mkdir -p out-private
+          python tools/private_job.py \
+            --gudang-root private-gudang \
+            --out out-private/scene.mp4 \
+            --engine-commit "$GITHUB_SHA" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - name: Commit outputs to private Gudang
+        if: ${{ inputs.source == 'gudang_private' }}
+        env:
+          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
+        run: |
+          set -euo pipefail
+          python tools/publish_private_render.py \
+            --video out-private/scene.mp4 \
+            --manifest out-private/scene.mp4.manifest.json \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --repo chakilpun-sys/Studio-Saku-Gudang \
+            --branch main
