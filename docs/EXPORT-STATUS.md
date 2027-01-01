@@ -5,6 +5,10 @@
 Uji WebM/headless yang tercatat di bawah adalah bukti bahwa jalur browser pernah merekam canvas dan trek audio uji; **bukan** validasi visual/acting romantis dan bukan renderer final produksi. Audit pada `26cb16b` juga menemukan shot/acting masih sebagian besar hard-coded dan skrip belum membawa arahan emosi terstruktur. Compiler sutradara semantik kini diuji sebagai unit terpisah; pada milestone ini tidak dilakukan uji browser/WebGL/HP. Scene privat terbaru memiliki arc, dialog dengan intent/gaze/gesture, dan beat reaksi; hasil visualnya belum diklaim berhasil sebelum ada render terarah. WebGL diposisikan sebagai viewport preview saja.
 
 
+## Pabrik Actions: MP4 H.264 untuk fixture netral (2027-01-01)
+
+Workflow publik `.github/workflows/scene-factory.yml` run `53130857404` sukses dan menghasilkan artifact publik `public-fixture-render-53130857404` (retensi 3 hari): `scene.mp4` 715.857 byte, H.264, 720×1280, 24 fps, 288 frame, durasi 12,000 dtk, satu stream video tanpa audio, caption terbakar. SHA-256 video di manifest cocok. Frame pada 1, 5, 9, dan 11,8 dtk diperiksa: karakter 3D dan caption tampil; bug label pembicara yang menumpuk caption dua baris ditemukan dari render lokal lalu diperbaiki sebelum run ini. Ini **hanya bukti infrastruktur render** dengan fixture netral berbahasa Inggris, bukan adegan Sari/Bima, bukan bukti mutu wajah/akting, dan bukan audio. Mode privat Gudang belum dijalankan.
+
 ## Implementasi yang diuji
 
 - Bundel mandiri memakai WebGL/Three.js lokal dan merender karakter/set sungguhan, bukan gambar 2D atau mock UI.
@@ -30,4 +34,4 @@ Jalur audio digabungkan sebagai trek WebM opsional. Tes end-to-end satu kali pad
 
 **Batas pada run visual awal:** SwiftShader menghasilkan frame tidak merata/rendah (sekitar 4–5 fps efektif di lingkungan headless ini). Ini membuktikan kontainer/jalur simpan, bukan kelancaran di HP atau mutu produksi. Angka frame dari run baru dengan audio sintetis dicatat di bagian uji audio di atas. Jangan samakan performa headless dengan HP yang memakai GPU.
 
-Tidak ada kuota Today yang dipakai atau dihitung. Tidak ada layanan/API/hosting/posting. Ekspor dengan file audio lokal telah diimplementasikan, tetapi belum diuji penuh di HP pengguna; ekspor MP4/H.264 juga belum dibangun.
+Tidak ada kuota Today yang dipakai atau dihitung. Tidak ada layanan/API/hosting/posting. Ekspor WebM dengan file audio lokal belum diuji penuh di HP pengguna. Ekspor MP4/H.264 sudah dibuktikan lewat pabrik Actions publik untuk fixture netral; belum ada ekspor MP4 dari HP dan belum ada render privat bersuara.

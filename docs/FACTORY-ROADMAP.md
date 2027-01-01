@@ -1,10 +1,10 @@
 # Roadmap berbasis hasil
 
-1. **Pabrik privat menghasilkan satu MP4 yang bisa diputar** (proof infrastruktur): workflow manual Gudang; validasi `script-v0`; render 10–15 detik via Actions, caption, artefak privat; tanpa posting. Gate: cek billing/usage aktual dulu, lalu inspeksi MP4.
-2. **Adegan meyakinkan** (proof tontonan): perbaiki acting, wajah, staging, tempo/kamera berdasarkan render nyata. Gate: dua tokoh saling bicara, bertatapan/merespons dan emosi terbaca dalam 10–15 detik.
-3. **Suara**: masukkan rekaman lokal berizin atau pilih engine suara Indonesia yang sudah dibuktikan gratis dan diizinkan. Tanpa suara valid, hasil diberi status silent; bukan dianggap selesai.
-4. **Studio seluler Cloudflare**: Pages UI + Worker backend untuk job/queue/status/review, pakai GitHub App minimal-scoped. Tidak ada PAT di client. Gate: koneksi akun Cloudflare, verifikasi kuota, dan uji request biaya nol.
-5. **Skala cerita**: rancang season 20–30 episode dengan pembuka/titik balik/akhir sebelum episode 1; POV cewek/cowok untuk kejadian sama; gaya 2 baru setelah gaya 1 mandiri 14 hari.
-6. **Posting**: setelah video+caption disetujui, evaluasi Telegram dan platform satu per satu. Ini nonaktif sampai akun, kuota, permission, dan persetujuan eksplisit dikonfirmasi.
+1. **Pabrik publik membuktikan MP4** — **selesai untuk fixture netral.** Workflow manual di repo publik `Studio-Saku` (run `53130857404`) merender 12 detik, 720×1280, 24 fps, 288 frame, H.264, caption terbakar, tanpa audio. Tidak ada biaya/secret; Gudang tidak lagi memiliki workflow. Gate lolos hanya untuk infrastruktur.
+2. **Satu adegan privat 10–15 detik** — konfigurasi secret `GUDANG_TOKEN` (fine-grained, hanya Gudang, Contents read/write) lewat Settings GitHub, lalu jalankan mode `gudang_private`. Gate: MP4 + manifest masuk `renders/` di Gudang, tidak ada naskah/video di log/artifact publik, lalu pengguna menonton hasilnya.
+3. **Evaluasi wajah, gerak, dan suara** — perbaiki ekspresi/staging/akting berdasarkan hasil nyata; sediakan suara Indonesia gratis berizin (mis. rekaman lokal sendiri) tanpa API berbayar. Gate: dua tokoh berhadapan dan bersuara jelas, emosi terbaca, tanpa caption bertumpuk, dan pengguna menilai sebelum perluasan.
+4. **Studio seluler Cloudflare** — Pages UI + Worker untuk memilih episode, memicu workflow, dan status/review, memakai GitHub App minimal-scoped. Tidak ada PAT di browser. Gate: koneksi akun, verifikasi kuota gratis, dan uji biaya nol.
+5. **Skala cerita** — season 20–30 episode sudah dipetakan di Gudang; pertahankan POV cewek/cowok untuk peristiwa sama dan batas romansa siswa. Gaya 2 baru setelah gaya 1 mandiri 14 hari; target lima gaya bukan target tahap proof.
+6. **Posting** — setelah video+caption disetujui eksplisit dan akun/permission diverifikasi. Nonaktif pada tahap ini.
 
-Tahap 1 adalah langkah berikutnya. Jangan menambah style baru, mengaktifkan job berkala, menghubungkan Gemini, atau mengirim konten sebelum gate sebelumnya terpenuhi.
+Jangan menambah gaya, trigger berkala, Gemini, Cloudflare, atau posting sebelum gate tahap 2–3 lolos. Tidak ada API/key V8 atau repo lain yang disentuh.
