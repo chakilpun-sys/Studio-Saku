@@ -35,8 +35,8 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertIn("createMediaStreamDestination()", html)
         self.assertIn("audioTracks.forEach(t=>stream.addTrack(t))", html)
         self.assertIn("codecs=vp9,opus", html)
-        self.assertIn("softwareRaster?360:540", html)
-        self.assertIn("softwareRaster?640:960", html)
+        self.assertIn("RENDER_W=(softwareRaster||window.STUDIO_LOWRES)?540:720", html)
+        self.assertIn("RENDER_H=(softwareRaster||window.STUDIO_LOWRES)?960:1280", html)
         self.assertNotRegex(html, r'<script\b[^>]*\bsrc\s*=')
         self.assertNotRegex(html, r'<link\b[^>]*\bhref\s*=')
 
@@ -45,13 +45,22 @@ class OfflineBundleTests(unittest.TestCase):
         style = (ROOT / "src" / "styles" / "romance-toon-v1.js").read_text(encoding="utf-8")
         self.assertIn("function cameraState(t)", engine)
         self.assertIn("boundary.from.position.clone().lerp(boundary.to.position,u)", engine)
-        self.assertIn("Knee socks", style)
-        self.assertIn("skin=mat(girl?'#c98563':'#ad7459',.82)", style)
-        self.assertIn("const head=new T.Group(); head.position.set(0,1.89,0)", style)
+        # Semireal Toon 1: adult 7-head lofted anatomy, sculpted eyes with curved eyelid caps,
+        # layered strand hair, cloth and a real key/fill/rim + environment light rig.
+        self.assertIn("root.RomanceToonV1={makeCharacter,updateCharacter,styleName:'Semireal Toon 1',envTexture}", style)
+        self.assertIn("function loft(sections,opt)", style)
+        self.assertIn("function strand(points,r0,r1,opt)", style)
+        self.assertIn("upper cap swings down to blink", style)
+        self.assertIn("if(T.ColorManagement)T.ColorManagement.legacyMode=false", engine)
+        self.assertIn("RoomEnvironment", engine) if "RoomEnvironment" in engine else self.assertIn("PMREMGenerator", engine)
+        self.assertIn("RomanceToonV1.envTexture()", engine)
+        self.assertIn("ACESFilmicToneMapping", engine)
+        self.assertNotIn("Knee socks", style)
+        self.assertNotIn("head.position.set(0,1.89,0)", style)
 
     def test_caption_speaker_label_is_positioned_above_wrapped_caption(self):
         engine = (ROOT / "src" / "machine" / "scene-engine.js").read_text(encoding="utf-8")
-        self.assertIn("const startY=base-(lines.length-1)*42;const nameY=Math.max(pad+90,startY-48)", engine)
+        self.assertIn("const startY=base-(lines.length-1)*43;const nameY=Math.max(pad+140,startY-52)", engine)
         self.assertNotIn("fillText(name,W/2,H-250)", engine)
 
     def test_local_three_license_is_present(self):

@@ -55,40 +55,67 @@ function makeRoom(scene){
 function wrapWords(ctx,text,maxWidth){const words=String(text).toUpperCase().split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines.slice(0,3)}
 function create(canvas,scene,ui){
   const direction=Director.compile(scene);
+  if(T.ColorManagement)T.ColorManagement.legacyMode=false; // treat hex colours as sRGB, work in linear light
   const W=720,H=1280,renderer=new T.WebGLRenderer({canvas:ui.glCanvas,antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
   const gl=renderer.getContext(),debugInfo=gl.getExtension('WEBGL_debug_renderer_info'),rendererName=debugInfo?gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL):'';
-  const softwareRaster=/swiftshader|llvmpipe|software raster/i.test(rendererName),RENDER_W=softwareRaster?360:540,RENDER_H=softwareRaster?640:960;
-  renderer.setPixelRatio(1);renderer.setSize(RENDER_W,RENDER_H,false);renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
-  const world=new T.Scene();world.background=new T.Color('#9fa9a8');world.fog=new T.Fog('#b5b9b2',9,18);
-  const camera=new T.PerspectiveCamera(36,W/H,.1,50);camera.position.set(0,1.65,6.0);camera.lookAt(0,1.34,0);
-  const hemi=new T.HemisphereLight('#e7eff5','#414951',1.05);world.add(hemi);
-  const key=new T.DirectionalLight('#ffe5c8',1.65);key.position.set(-3.5,6.7,5);key.castShadow=false;world.add(key);
-  const rim=new T.DirectionalLight('#9fc6d4',1.0);rim.position.set(3,4,-4);world.add(rim);
+  // Software raster (phone / CI without GPU): stay moderate so a 12 s scene renders inside the free runner budget.
+  const softwareRaster=/swiftshader|llvmpipe|software raster/i.test(rendererName),RENDER_W=(softwareRaster||window.STUDIO_LOWRES)?540:720,RENDER_H=(softwareRaster||window.STUDIO_LOWRES)?960:1280;
+  renderer.setPixelRatio(1);renderer.setSize(RENDER_W,RENDER_H,false);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  if('outputEncoding' in renderer&&T.sRGBEncoding)renderer.outputEncoding=T.sRGBEncoding;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+  const world=new T.Scene();world.background=new T.Color('#8b9698');world.fog=new T.Fog('#a9b1b0',10,20);
+  // Image-based fill light generated locally from a procedural canvas (no files, no network).
+  try{const pm=new T.PMREMGenerator(renderer);pm.compileEquirectangularShader();world.environment=pm.fromEquirectangular(window.RomanceToonV1.envTexture()).texture;pm.dispose();}catch(e){world.environment=null;}
+  const camera=new T.PerspectiveCamera(31.5,W/H,.1,60);camera.position.set(0,1.25,5.35);camera.lookAt(0,0.62,0);
+  const hemi=new T.HemisphereLight('#dce8f2','#3a3634',.40);world.add(hemi);
+  const key=new T.DirectionalLight('#ffe0c4',2.55);key.position.set(-2.7,5.0,4.6);key.target.position.set(0,1.05,0);key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-1.6;key.shadow.camera.right=1.6;key.shadow.camera.top=2.4;key.shadow.camera.bottom=-.6;key.shadow.camera.near=.5;key.shadow.camera.far=14;key.shadow.bias=-.0006;key.shadow.normalBias=.018;key.shadow.radius=3;
+  world.add(key);world.add(key.target);
+  const fill=new T.DirectionalLight('#b6cfe4',.26);fill.position.set(3.2,2.4,3.2);world.add(fill);
+  const rim=new T.DirectionalLight('#a9d0e2',1.05);rim.position.set(2.6,3.8,-3.4);world.add(rim);
   world.add(makeRoom(scene));
   const actors=scene.characters.map((c,i)=>window.RomanceToonV1.makeCharacter(c,i));actors.forEach(a=>world.add(a));
-  // contact shadows on floor for the two students
-  const shMat=new T.MeshBasicMaterial({color:'#262323',transparent:true,opacity:.22,depthWrite:false});
-  for(const a of actors){const sh=new T.Mesh(new T.CircleGeometry(.46,24),shMat);sh.rotation.x=-Math.PI/2;sh.position.set(a.position.x,.015,.06);sh.scale.set(1.3,.55,1);world.add(sh)}
+  // soft ambient-occlusion blob under each student (real key-light shadows are also enabled)
+  const shMat=new T.MeshBasicMaterial({color:'#1d1c1e',transparent:true,opacity:.20,depthWrite:false});
+  for(const a of actors){const sh=new T.Mesh(new T.CircleGeometry(.36,24),shMat);sh.rotation.x=-Math.PI/2;sh.position.set(a.position.x,.012,.05);sh.scale.set(1.05,.52,1);world.add(sh)}
   const ctx=canvas.getContext('2d',{alpha:false});canvas.width=W;canvas.height=H;
   const student=scene.characters;
   function activeLine(t){return scene.lines.find(l=>t>=l.start_second&&t<l.end_second)||null}
   function moodFor(i,t){const d=direction.at(t);return d.focus_id===student[i].id?d.mood:'neutral'}
   function drawOverlay(t){
     ctx.clearRect(0,0,W,H);ctx.drawImage(ui.glCanvas,0,0,W,H);
-    const line=activeLine(t);const pad=54, base=H-212;
-    const grad=ctx.createLinearGradient(0,H-360,0,H);grad.addColorStop(0,'rgba(12,17,25,0)');grad.addColorStop(.35,'rgba(12,17,25,.82)');grad.addColorStop(1,'rgba(12,17,25,.96)');ctx.fillStyle=grad;ctx.fillRect(0,H-360,W,360);
-    ctx.textAlign='center';ctx.lineJoin='round';
-    if(line){const i=student.findIndex(c=>c.id===line.speaker_id),name=student[i].name.toUpperCase();ctx.font='800 35px system-ui';const lines=wrapWords(ctx,line.text,W-pad*2);const startY=base-(lines.length-1)*42;const nameY=Math.max(pad+90,startY-48);ctx.font='800 22px system-ui';ctx.lineWidth=5;ctx.strokeStyle='rgba(14,15,20,.9)';ctx.strokeText(name,W/2,nameY);ctx.fillStyle='#f2cf8e';ctx.fillText(name,W/2,nameY);ctx.font='800 35px system-ui';lines.forEach((txt,j)=>{ctx.lineWidth=8;ctx.strokeStyle='rgba(9,11,15,.96)';ctx.strokeText(txt,W/2,startY+j*46);ctx.fillStyle='#fffaf1';ctx.fillText(txt,W/2,startY+j*46)});
+    // gentle cinematic vignette (no HUD, no progress bar, no timecode: the frame must read as a film still)
+    const vg=ctx.createRadialGradient(W/2,H*.44,H*.30,W/2,H*.5,H*.72);vg.addColorStop(0,'rgba(8,10,14,0)');vg.addColorStop(1,'rgba(8,10,14,.38)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+    const line=activeLine(t);const pad=58,base=H-196;
+    const grad=ctx.createLinearGradient(0,H-330,0,H);grad.addColorStop(0,'rgba(10,13,19,0)');grad.addColorStop(.4,'rgba(10,13,19,.74)');grad.addColorStop(1,'rgba(10,13,19,.95)');ctx.fillStyle=grad;ctx.fillRect(0,H-330,W,330);
+    ctx.textAlign='center';ctx.lineJoin='round';ctx.textBaseline='alphabetic';
+    if(line){
+      const i=student.findIndex(c=>c.id===line.speaker_id),name=student[i].name.toUpperCase();
+      ctx.font='800 34px system-ui';const lines=wrapWords(ctx,line.text,W-pad*2);const startY=base-(lines.length-1)*43;const nameY=Math.max(pad+140,startY-52);
+      ctx.font='800 21px system-ui';try{ctx.letterSpacing='3px'}catch(e){}ctx.lineWidth=5;ctx.strokeStyle='rgba(12,13,18,.9)';ctx.strokeText(name,W/2,nameY);ctx.fillStyle='#f0cb8c';ctx.fillText(name,W/2,nameY);try{ctx.letterSpacing='0px'}catch(e){}
+      ctx.font='800 34px system-ui';lines.forEach((txt,j)=>{ctx.lineWidth=8;ctx.strokeStyle='rgba(8,10,14,.96)';ctx.strokeText(txt,W/2,startY+j*47);ctx.fillStyle='#fff9ef';ctx.fillText(txt,W/2,startY+j*47)});
     }
-    ctx.font='700 18px system-ui';ctx.fillStyle='#f2d49f';ctx.textAlign='left';ctx.fillText(scene.setting.toUpperCase(),pad,62);
-    const progress=clamp(t/scene.duration_seconds,0,1);ctx.fillStyle='rgba(255,255,255,.24)';ctx.fillRect(0,0,W,5);ctx.fillStyle='#f0c987';ctx.fillRect(0,0,W*progress,5);
-    ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='600 18px system-ui';ctx.fillText(`${t.toFixed(1)} / ${scene.duration_seconds.toFixed(0)} s`,W-pad,62);
+    // location card that breathes in at the opening and fades away, like a scene title
+    const fade=t<.45?smooth(t/.45):(t>2.2?clamp((2.75-t)/.55,0,1):1);
+    if(fade>.001){
+      ctx.save();ctx.globalAlpha=fade;ctx.textAlign='center';ctx.font='700 25px system-ui';try{ctx.letterSpacing='6px'}catch(e){}
+      const label=scene.setting.toUpperCase();const tw=ctx.measureText(label).width;const ly=128;
+      ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=14;ctx.fillStyle='#f6e7c8';ctx.fillText(label,W/2,ly);ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(246,231,200,.65)';ctx.lineWidth=2;const gap=tw/2+26,len=70;
+      if(W/2-gap-len>40){ctx.beginPath();ctx.moveTo(W/2-gap,ly-9);ctx.lineTo(W/2-gap-len,ly-9);ctx.moveTo(W/2+gap,ly-9);ctx.lineTo(W/2+gap+len,ly-9);ctx.stroke();}
+      ctx.restore();
+    }
   }
   function cameraState(t){
     const d=direction.at(t);
-    if(d.shot==='two_shot')return {mode:'wide',position:new T.Vector3(0,1.62,5.95),target:new T.Vector3(0,1.34,0),fov:36};
-    const idx=student.findIndex(c=>c.id===d.focus_id),safeIdx=idx<0?0:idx,x=safeIdx===0?-.58:.58;
-    return {mode:d.shot+'-'+safeIdx,position:new T.Vector3(safeIdx===0?-.92:.92,1.91,3.65),target:new T.Vector3(x,1.80,0),fov:36};
+    // full-body two shot framed above the caption plate, eye-level slightly above the floor line
+    if(d.shot==='two_shot')return {mode:'wide',position:new T.Vector3(0,1.28,5.35),target:new T.Vector3(0,.63,0),fov:31.5};
+    // character shot: medium close-up centred on the eyes of the speaking/listening student
+    const idx=student.findIndex(c=>c.id===d.focus_id),safeIdx=idx<0?0:idx;
+    const actor=actors[safeIdx],fr=actor.userData.framing||{eyeY:1.6};
+    const ax=actor.position.x,ey=fr.eyeY;
+    return {mode:d.shot+'-'+safeIdx,position:new T.Vector3(ax*.30,ey+.012,1.90),target:new T.Vector3(ax*.84,ey-.075,0),fov:30};
   }
   function shot(t){
     let state=cameraState(t),boundary=null;
@@ -97,7 +124,7 @@ function create(canvas,scene,ui){
     if(boundary){const u=smooth((t-boundary.b)/.28);state={position:boundary.from.position.clone().lerp(boundary.to.position,u),target:boundary.from.target.clone().lerp(boundary.to.target,u),fov:boundary.from.fov+(boundary.to.fov-boundary.from.fov)*u,mode:boundary.to.mode};}
     camera.fov=state.fov;camera.position.copy(state.position);camera.lookAt(state.target);
   }
-  function renderAt(t){t=clamp(t,0,scene.duration_seconds);const line=activeLine(t),plan=direction.at(t);actors.forEach((a,i)=>{const performance=plan.focus_id===student[i].id?plan:(plan.listener_id===student[i].id?{...plan,action:'listen',gaze_target:'partner'}:{...plan,action:'still'});window.RomanceToonV1.updateCharacter(a,t,moodFor(i,t),!!line&&line.speaker_id===student[i].id,performance);a.position.y=.015+Math.sin(t*2+i)*.008});
+  function renderAt(t){t=clamp(t,0,scene.duration_seconds);const line=activeLine(t),plan=direction.at(t);actors.forEach((a,i)=>{const performance=plan.focus_id===student[i].id?plan:(plan.listener_id===student[i].id?{...plan,action:'listen',gaze_target:'partner'}:{...plan,action:'still'});window.RomanceToonV1.updateCharacter(a,t,moodFor(i,t),!!line&&line.speaker_id===student[i].id,performance);});
     const room=world.children.find(o=>o.userData.rain!==undefined); world.traverse(o=>{if(o.userData&&o.userData.rain!==undefined)o.position.y=2.05+Math.floor(o.userData.rain/11)*.72+Math.sin(t*2.8+o.userData.rain)*.025});
     shot(t);renderer.render(world,camera);drawOverlay(t);return line;
   }
