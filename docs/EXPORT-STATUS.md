@@ -6,14 +6,19 @@
 - Mesin membaca naskah `script-v0` 0.1, tepat dua karakter dan cue dialog untuk keduanya.
 - Hasil: kanvas 720×1280 (9:16), koridor 3D, kamera dialog, gerak kecil, caption tebal dengan kontras.
 - Ekspor WebM memakai `canvas.captureStream()` + `MediaRecorder` secara lokal. Tidak memakai API atau mengunggah.
-- TTS diputar hanya oleh `speechSynthesis` lokal jika perangkat menyediakan voice Indonesia. Audio tidak terpasang pada WebM.
+- Jalur audio opsional membaca satu file rekaman/voice-over pilihan pengguna melalui pemutar lokal, merutekannya dengan Web Audio `MediaStreamDestination`, lalu menambahkan trek ke rekaman WebM. File tidak diunggah. Tanpa file, ekspor tetap senyap.
+- `speechSynthesis` lokal tetap hanya untuk pratinjau; suaranya tidak dapat dicapture lintas browser dengan jalur ini. Untuk suara di hasil, gunakan satu file audio lokal yang sinkron dengan adegan.
 
-## Satu uji terarah yang dijalankan
+## Uji ekspor audio terarah
+
+Jalur audio digabungkan sebagai trek WebM opsional. Tes end-to-end satu kali pada Chromium 156 headless/SwiftShader dengan file uji lokal sintetis menghasilkan WebM 720×1280 berisi VP9 + Opus; FFmpeg 5.1 mendekode keduanya dan mendeteksi audio non-senyap (mean −21.2 dB). Ini membuktikan rute file→Web Audio→MediaRecorder→WebM pada lingkungan uji, bukan kualitas dialog atau kompatibilitas HP pengguna. Render software sangat tersendat: hasil 12.61 dtk hanya 32 frame, jauh dari 24 fps nominal; perlu GPU/perangkat HP dan optimasi sebelum klaim mutu produksi.
+
+## Uji ekspor visual sebelumnya (video senyap)
 
 1. Tes Python kontrak dan builder mandiri.
 2. Chromium headless dengan SwiftShader membuka bundel offline, menandai naskah valid, dan merender 720×1280.
 3. Ekspor dilakukan sekali pada build yang dioptimalkan; WebM dapat didekode FFmpeg, VP9, portrait 720×1280, durasi terdekode sekitar 11,8 detik untuk target 12 detik, 54 frame.
 
-**Batas yang ditemukan:** SwiftShader menghasilkan frame tidak merata/rendah (sekitar 4–5 fps efektif di lingkungan headless ini). Ini membuktikan kontainer dan jalur simpan, bukan kelancaran di HP atau mutu produksi. File berformat WebM, bukan MP4, dan senyap. Jangan menganggap angka headless sama dengan performa HP yang memakai GPU.
+**Batas pada run visual awal:** SwiftShader menghasilkan frame tidak merata/rendah (sekitar 4–5 fps efektif di lingkungan headless ini). Ini membuktikan kontainer/jalur simpan, bukan kelancaran di HP atau mutu produksi. Angka frame dari run baru dengan audio sintetis dicatat di bagian uji audio di atas. Jangan samakan performa headless dengan HP yang memakai GPU.
 
-Tidak ada kuota Today yang dipakai atau dihitung. Tidak ada layanan/API/hosting/posting. Ekspor suara atau MP4 tetap belum terbukti, sehingga tidak diklaim sudah tersedia.
+Tidak ada kuota Today yang dipakai atau dihitung. Tidak ada layanan/API/hosting/posting. Ekspor dengan file audio lokal telah diimplementasikan, tetapi belum diuji penuh di HP pengguna; ekspor MP4/H.264 juga belum dibangun.

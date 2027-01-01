@@ -28,8 +28,8 @@ Dipakai sebagai inspirasi umum: portrait 9:16; material toon lembut dan warna ha
 
 - Satu gaya saja, belum pipeline lima gaya.
 - Model 3D prosedural, belum mesh karakter produksi dengan rig tulang/face blendshape.
-- Suara lokal bergantung browser/perangkat dan tidak masuk WebM.
-- WebM 720×1280, tanpa audio. MP4/H.264 belum dibangun karena encoding on-device tambahan belum dipastikan cocok HP/gratis.
+- TTS lokal bergantung browser/perangkat dan hanya untuk pratinjau. Untuk suara di hasil, pengguna dapat memilih satu file dialog/voice-over lokal; mesin mencampur trek itu saat ekspor WebM tanpa mengunggahnya.
+- WebM 720×1280; audio opsional dari file lokal. MP4/H.264 belum dibangun karena encoding on-device tambahan belum dipastikan cocok HP/gratis.
 - Ekspor di browser software dapat menurunkan fps; lihat `EXPORT-STATUS.md`.
 
 Semua fitur yang membutuhkan layanan/kuota/izin baru ditahan. Tidak memakai key Gemini/V8.

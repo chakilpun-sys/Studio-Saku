@@ -10,7 +10,7 @@ Keluaran disimpan privat di `Studio-Saku-Gudang/season-01/scene-001-preview.html
 
 - Tingkatkan stabilitas fps dan timing ekspor offline; jangan mengubah naskah↔gaya menjadi banyak kontrak.
 - Bentuk wajah/gerak/ekspresi lebih matang sambil menjaga gaya toon lembut dan cocok untuk romance siswa SMA.
-- Evaluasi opsi audio lokal yang benar-benar bebas biaya dan dapat bekerja offline. Jangan membuat request API atau memasukkan TTS ke hasil sebelum jalur gratisnya terbukti.
+- Sediakan satu jalur audio lokal gratis tanpa API: file rekaman/voice-over pilihan pengguna dicampur ke WebM; TTS browser tetap hanya pratinjau. Lakukan satu validasi browser terarah dan laporkan batas dukungan HP.
 - Tambah tes waktu, caption, format/rasio, blocking dan konsistensi POV.
 
 ## Tahap 3, fondasi produksi season

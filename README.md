@@ -1,6 +1,6 @@
 # Studio Saku, mesin adegan lokal
 
-Studio Saku mulai dibangun bertahap sebagai mesin produksi cerita 3D yang bisa dioperasikan dari HP dan tidak bergantung pada API berbayar. Tahap ini sudah lebih dari mock: naskah `script-v0` menggerakkan ruang sekolah 3D WebGL, dua model toon prosedural, kamera dialog, ekspresi, caption, TTS lokal opsional, dan ekspor WebM senyap.
+Studio Saku mulai dibangun bertahap sebagai mesin produksi cerita 3D yang bisa dioperasikan dari HP dan tidak bergantung pada API berbayar. Tahap ini sudah lebih dari mock: naskah `script-v0` menggerakkan ruang sekolah 3D WebGL, dua model toon prosedural, kamera dialog, ekspresi, caption, TTS lokal untuk pratinjau, dan ekspor WebM dengan satu file dialog lokal opsional.
 
 ## Batas keras
 
@@ -19,7 +19,7 @@ Studio Saku mulai dibangun bertahap sebagai mesin produksi cerita 3D yang bisa d
 - Fixture publik untuk tes: [`fixtures/contract-example.json`](fixtures/contract-example.json). Naskah asli proof hanya disimpan di Gudang privat; naskah itu tidak masuk repo mesin publik.
 - Bundel HP uji ada di repo privat [`Studio-Saku-Gudang/season-01/scene-001-preview.html`](https://github.com/chakilpun-sys/Studio-Saku-Gudang/blob/main/season-01/scene-001-preview.html).
 
-Bundel menampilkan adegan 3D nyata secara lokal. Ia dapat memainkan TTS hanya bila browser menyediakan suara Indonesia lokal; ekspor WebM 720×1280 merekam gambar+caption saja, tanpa TTS. Ini belum MP4, belum karakter produksi/manual-rig, dan belum memiliki audio ekspor.
+Bundel menampilkan adegan 3D nyata secara lokal. TTS browser tetap hanya pratinjau. Untuk suara di video, pilih satu rekaman dialog/voice-over dari HP; mesin merutekannya lokal ke audio WebM bersama gambar+caption, tanpa mengunggah file. Tanpa file, WebM tetap senyap. Ini belum MP4 dan belum karakter produksi/manual-rig; kompatibilitas ekspor audio di HP belum diverifikasi.
 
 ## Build dan tes gratis
 

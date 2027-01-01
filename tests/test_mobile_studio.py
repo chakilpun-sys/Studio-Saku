@@ -29,6 +29,10 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertIn("new T.WebGLRenderer", html)
         self.assertIn("captureStream(24)", html)
         self.assertIn("MediaRecorder", html)
+        self.assertIn('id="audioFile" type="file" accept="audio/*"', html)
+        self.assertIn("createMediaStreamDestination()", html)
+        self.assertIn("audioTracks.forEach(t=>stream.addTrack(t))", html)
+        self.assertIn("codecs=vp9,opus", html)
         self.assertNotRegex(html, r'<script\b[^>]*\bsrc\s*=')
         self.assertNotRegex(html, r'<link\b[^>]*\bhref\s*=')
 
