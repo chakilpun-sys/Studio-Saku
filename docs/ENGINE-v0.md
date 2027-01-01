@@ -14,15 +14,15 @@ Naskah memegang cerita, tokoh, blocking, waktu dialog, dan mood. Gaya tidak mena
 - `contracts/script-v0.schema.json`: sumber kontrak tunggal.
 - `fixtures/contract-example.json`: contoh netral publik; naskah cerita proof tetap berada di Gudang privat.
 - `src/validate_scene.py`: validator Python standar untuk pemeriksaan awal.
-- `src/machine/scene-engine.js`: membaca script-v0, membangun set, kamera, animasi berdasarkan waktu, caption, dan canvas 9:16. Shot dan perubahan tokoh digerakkan waktu cerita; halaman tidak menghubungi jaringan. Jika WebGL melaporkan renderer software seperti SwiftShader/llvmpipe, resolusi internal otomatis turun ke 360×640; hardware memakai 540×960. Keduanya digambar ke kanvas ekspor 720×1280.
-- `src/styles/romance-toon-v1.js`: model prosedural baru untuk siswa SMA, seragam sekolah, rambut/wajah, ekspresi dan gerak kecil. Tidak memakai mesh, tekstur, nama, warna pakaian, atau isi adegan V8.
+- `src/machine/scene-engine.js`: membaca script-v0, membangun set, kamera, animasi berdasarkan waktu, caption, dan canvas 9:16. Shot dan perubahan tokoh digerakkan waktu cerita; perpindahan kamera kini di-ease sekitar 0,28 detik, bukan snap. Halaman tidak menghubungi jaringan. Jika WebGL melaporkan renderer software seperti SwiftShader/llvmpipe, resolusi internal otomatis turun ke 360×640; hardware memakai 540×960. Keduanya digambar ke kanvas ekspor 720×1280.
+- `src/styles/romance-toon-v1.js`: model prosedural untuk siswa SMA dengan proporsi kepala lebih kecil, kaki/kaus kaki yang terlihat, seragam kontras, roughness matte, dan reaksi mikro saat dialog. Tidak memakai mesh, tekstur, nama, warna pakaian, atau isi adegan V8.
 - `src/mobile-studio.template.html` + `src/styles/mobile-studio.css`: UI lokal untuk memilih naskah, memutar dan mengunduh WebM.
 - `vendor/three.min.js`: Three.js 0.149.0 lokal, lisensi MIT di sampingnya. Bukan API/layanan.
 - `tools/build_mobile_studio.py`: menghasilkan HTML mandiri yang disimpan di Gudang privat.
 
 ## Catatan artistik dari V8, bukan penyalinan konten
 
-Dipakai sebagai inspirasi umum: portrait 9:16; material toon lembut dan warna hangat; wajah besar dengan mata/mulut yang mudah dibaca; potong antara two-shot dan close-up; dialog tertahan dengan caption tebal ber-outline. Di Studio Saku, tempat diganti koridor sekolah seusai hujan, model dan seragam dirancang baru, blocking memberi jarak sopan, serta dialog adalah cerita kita sendiri.
+Dipakai sebagai inspirasi umum: portrait 9:16; material toon lembut dan warna hangat; wajah besar dengan mata/mulut yang mudah dibaca; potong antara two-shot dan close-up; dialog tertahan dengan caption tebal ber-outline. Masukan screenshot proof mengarahkan satu putaran fokus: rapatkan two-shot akhir agar lebih berisi, haluskan perpindahan close/medium, panjangkan siluet seragam, redam kilap plastik, dan seimbangkan cahaya hujan yang dingin dengan key light hangat. Koridor, model, seragam, blocking sopan, dan dialog tetap orisinal. Ini satu prioritas terpadu, bukan daftar revisi kecil; mutu akhir masih perlu penilaian visual dan performa di HP.
 
 ## Batas tahap
 

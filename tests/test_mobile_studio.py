@@ -38,6 +38,15 @@ class OfflineBundleTests(unittest.TestCase):
         self.assertNotRegex(html, r'<script\b[^>]*\bsrc\s*=')
         self.assertNotRegex(html, r'<link\b[^>]*\bhref\s*=')
 
+    def test_visual_pass_keeps_composition_and_character_design_in_style_layer(self):
+        engine = (ROOT / "src" / "machine" / "scene-engine.js").read_text(encoding="utf-8")
+        style = (ROOT / "src" / "styles" / "romance-toon-v1.js").read_text(encoding="utf-8")
+        self.assertIn("function cameraState(t)", engine)
+        self.assertIn("boundary.from.position.clone().lerp(boundary.to.position,u)", engine)
+        self.assertIn("Knee socks", style)
+        self.assertIn("skin=mat(girl?'#c98563':'#ad7459',.82)", style)
+        self.assertIn("const head=new T.Group(); head.position.set(0,1.89,0)", style)
+
     def test_local_three_license_is_present(self):
         license_text = (ROOT / "vendor" / "THREE-LICENSE.txt").read_text(encoding="utf-8")
         self.assertIn("MIT License", license_text)

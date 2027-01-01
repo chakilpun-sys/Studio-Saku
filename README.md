@@ -1,6 +1,6 @@
 # Studio Saku, mesin adegan lokal
 
-Studio Saku mulai dibangun bertahap sebagai mesin produksi cerita 3D yang bisa dioperasikan dari HP dan tidak bergantung pada API berbayar. Tahap ini sudah lebih dari mock: naskah `script-v0` menggerakkan ruang sekolah 3D WebGL, dua model toon prosedural, kamera dialog, ekspresi, caption, TTS lokal untuk pratinjau, dan ekspor WebM dengan satu file dialog lokal opsional.
+Studio Saku mulai dibangun bertahap sebagai mesin produksi cerita 3D yang bisa dioperasikan dari HP dan tidak bergantung pada API berbayar. Tahap ini sudah lebih dari mock: naskah `script-v0` menggerakkan ruang sekolah 3D WebGL, dua model toon prosedural, framing dialog bertransisi halus, seragam lebih matte, ekspresi/reaksi, caption, TTS lokal untuk pratinjau, dan ekspor WebM dengan satu file dialog lokal opsional.
 
 ## Batas keras
 

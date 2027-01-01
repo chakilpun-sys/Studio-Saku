@@ -2,15 +2,15 @@
 
 ## Tahap 1, bukti jalur mesin (sedang berlangsung)
 
-**Selesai di repo:** kontrak tunggal script-v0, validator/tes gratis, satu gaya 3D toon baru, sekolah 3D, kamera close-up/dua-shot, caption, HTML offline untuk HP, TTS lokal opsional, serta ekspor WebM tanpa suara. Naskahnya satu adegan 12 detik, dua tokoh SMA, jarak sopan dan tanpa sentuhan.
+**Selesai di repo:** kontrak tunggal script-v0, validator/tes gratis, satu gaya 3D toon, sekolah 3D, kamera close/medium + two-shot dengan transisi halus, caption, HTML offline untuk HP, TTS lokal untuk pratinjau, dan WebM dengan rekaman lokal opsional. Naskahnya satu adegan 12 detik, dua tokoh SMA, jarak sopan dan tanpa sentuhan.
 
 Keluaran disimpan privat di `Studio-Saku-Gudang/season-01/scene-001-preview.html`. Satu putaran validasi otomatis sudah dilakukan; detail hasil ada di `docs/EXPORT-STATUS.md`. Pekerjaan tidak lagi menunggu siklus uji HP berulang.
 
 ## Tahap 2, rapikan mutu mesin
 
 - Tingkatkan stabilitas fps dan timing ekspor offline; jangan mengubah naskah↔gaya menjadi banyak kontrak.
-- Bentuk wajah/gerak/ekspresi lebih matang sambil menjaga gaya toon lembut dan cocok untuk romance siswa SMA.
-- Sediakan satu jalur audio lokal gratis tanpa API: file rekaman/voice-over pilihan pengguna dicampur ke WebM; TTS browser tetap hanya pratinjau. Lakukan satu validasi browser terarah dan laporkan batas dukungan HP.
+- Satu pass visual berbasis screenshot sudah merapikan framing/komposisi, proporsi seragam, roughness/material, cahaya, dan reaksi mikro. Minta satu penilaian terarah di HP sebelum menentukan revisi berikutnya, jangan iterasi kosmetik tanpa batas.
+- Jalur audio lokal gratis tanpa API sudah tersedia: file rekaman/voice-over pilihan pengguna dicampur ke WebM; TTS browser tetap hanya pratinjau. Uji sintetis membuktikan mux, bukan kualitas suara atau dukungan HP.
 - Tambah tes waktu, caption, format/rasio, blocking dan konsistensi POV.
 
 ## Tahap 3, fondasi produksi season

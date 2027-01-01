@@ -9,6 +9,10 @@
 - Jalur audio opsional membaca satu file rekaman/voice-over pilihan pengguna melalui pemutar lokal, merutekannya dengan Web Audio `MediaStreamDestination`, lalu menambahkan trek ke rekaman WebM. File tidak diunggah. Tanpa file, ekspor tetap senyap.
 - `speechSynthesis` lokal tetap hanya untuk pratinjau; suaranya tidak dapat dicapture lintas browser dengan jalur ini. Untuk suara di hasil, gunakan satu file audio lokal yang sinkron dengan adegan.
 
+## Putaran visual berbasis feedback screenshot
+
+Satu pass terpadu pada 2027-01-01: two-shot akhir dipersempit untuk mengurangi ruang kosong, kamera speaker diberi ease singkat saat pergantian dialog, kepala/mata dikurangi sedikit dan proporsi kaki/kaus kaki diperpanjang supaya seragam terbaca lebih remaja, material rambut/kulit/kemeja dibuat lebih matte, dan koridor hujan diberi palet netral dingin dengan key light hangat. Tokoh serta desain tetap orisinal, gaya hanya satu. Perubahan sumber dan unit tests diperiksa lokal; tidak ada klaim bahwa render baru sudah dinilai di HP atau sempurna secara artistik.
+
 ## Uji ekspor audio terarah
 
 Jalur audio digabungkan sebagai trek WebM opsional. Tes end-to-end satu kali pada Chromium 156 headless/SwiftShader dengan file uji lokal sintetis menghasilkan WebM 720×1280 berisi VP9 + Opus; FFmpeg 5.1 mendekode keduanya dan mendeteksi audio non-senyap (mean −21.2 dB). Ini membuktikan rute file→Web Audio→MediaRecorder→WebM pada lingkungan uji, bukan kualitas dialog atau kompatibilitas HP pengguna. Render 540×960 software awal sangat tersendat: 12.61 dtk hanya 32 frame. Eksperimen terarah pada 360×640 menghasilkan 49 frame pada adegan/audio yang sama. Karena itu build baru otomatis memilih 360×640 untuk SwiftShader/llvmpipe, sedangkan hardware tetap 540×960; video tetap 720×1280. Perbaikan ini nyata namun belum mendekati 24 fps nominal, jadi perlu GPU/perangkat HP dan optimasi sebelum klaim mutu produksi.
