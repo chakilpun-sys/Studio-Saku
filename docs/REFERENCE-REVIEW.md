@@ -56,3 +56,15 @@ Pernyataan historis pada telaah awal bahwa 3D belum ditambahkan sudah superseded
 - Diagram Design README: https://github.com/cathrynlavery/diagram-design
 - ffmpeg-skill README: https://github.com/kajisho5/ffmpeg-skill
 - HyperFrames README: https://github.com/heygen-com/hyperframes
+
+## Tambahan 2027-01-01: video V8 yang memang dikirim pengguna
+
+Video V8 asli dibuka kembali read-only dan ditinjau melalui sampel frame. Metadata file: portrait 1080×1920, 30 fps, H.264 + AAC, durasi 88 detik. Visual yang dipetik secara umum: karakter toon 3D halus, warna lebih hangat/saturasi kuat, mata dan mulut besar agar emosi terbaca, close-up berganti two-shot/medium, pose reaksi, caption sangat kontras dengan outline dan kata aksen. Isi cerita dan aset V8 tidak dipakai sebagai cerita, karakter, model, pakaian, atau aset untuk Studio Saku.
+
+Pola pipeline V8 diperiksa read-only pada `render3d.js`, `pentas.js`, `tokoh.js`, dan `bangun.js` di repo referensi: naskah terstruktur menjadi story scene, waktu adalah input untuk render tiap frame, renderer membuat WebGL/Three.js, Chrome/SwiftShader menyediakan gambar, lalu FFmpeg mengemas video. Implementasi V8 dapat memasang Three.js/Puppeteer melalui npm saat dijalankan dan bergantung Node, Chrome, FFmpeg; ini tidak otomatis berarti jalan produksi dari HP.
+
+**Yang diadaptasi:** pemisahan naskah dari gaya, adegan berbasis waktu yang bisa diulang, 9:16, kamera cut sesuai pembicara, ekspresi wajah toon, komposisi caption tebal. **Yang sengaja diganti:** model/profil wajah, seragam sekolah, lokasi koridor hujan, dialog, warna, props, tokoh, dan pipeline. Studio Saku memiliki Three.js 0.149.0 MIT yang disimpan lokal di repo, tidak melakukan npm install atau network request saat halaman dipakai.
+
+## Koreksi rencana
+
+Arahan pengguna terbaru mengganti gerbang lama yang menunggu pengujian HP berulang: mesin dibangun terus bertahap berdasarkan bukti teknis yang bisa diperiksa, tanpa menjadikan pengulangan tes manual HP sebagai syarat. Uji internal satu putaran yang sudah dilakukan ada di `EXPORT-STATUS.md`. Proof kita belum menyamai kualitas V8, dan software rendering headless menunjukkan fps tidak rata; ini dicatat sebagai backlog teknis, bukan alasan untuk berhenti membangun studio.

@@ -1,0 +1,42 @@
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.validate_scene import validate_scene
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class OfflineBundleTests(unittest.TestCase):
+    def test_builds_standalone_offline_bundle_with_the_one_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "scene-studio.html"
+            subprocess.run(
+                [sys.executable, str(ROOT / "tools" / "build_mobile_studio.py"), "--out", str(out)],
+                check=True, capture_output=True, text=True,
+            )
+            html = out.read_text(encoding="utf-8")
+
+        match = re.search(r'<script id="defaultScene" type="application/json">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(match)
+        self.assertEqual(validate_scene(json.loads(match.group(1))), [])
+        self.assertIn("default-src 'none'", html)
+        self.assertIn("connect-src 'none'", html)
+        self.assertIn("new T.WebGLRenderer", html)
+        self.assertIn("captureStream(24)", html)
+        self.assertIn("MediaRecorder", html)
+        self.assertNotRegex(html, r'<script\b[^>]*\bsrc\s*=')
+        self.assertNotRegex(html, r'<link\b[^>]*\bhref\s*=')
+
+    def test_local_three_license_is_present(self):
+        license_text = (ROOT / "vendor" / "THREE-LICENSE.txt").read_text(encoding="utf-8")
+        self.assertIn("MIT License", license_text)
+        self.assertTrue((ROOT / "vendor" / "three.min.js").stat().st_size > 500_000)
+
+
+if __name__ == "__main__":
+    unittest.main()

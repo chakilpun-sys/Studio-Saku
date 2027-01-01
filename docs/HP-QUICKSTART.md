@@ -1,18 +1,14 @@
-# Coba proof adegan 3D di HP (lokal)
+# Membuka Mesin Adegan di Android
 
-Satu berkas HTML mandiri berada di repo privat **Studio-Saku-Gudang**, `season-01/scene-001-preview.html`. Buka halaman file GitHub berikut di Chrome dan masuk ke akun yang berhak melihat repo privat:
+Bundel satu file ada di repo privat **Studio-Saku-Gudang**:
 
 <https://github.com/chakilpun-sys/Studio-Saku-Gudang/blob/main/season-01/scene-001-preview.html>
 
-## Langkah di Android
+1. Buka link di Chrome setelah login GitHub yang memang punya akses ke Gudang.
+2. Ketuk **Raw**, lalu gunakan menu **⋮ → Download** bila browser menampilkan kode. Simpan file `.html`.
+3. Buka **Files/Downloads**, ketuk HTML itu, lalu pilih Chrome.
+4. **Putar 3D** menjalankan scene; **Putar + suara lokal** hanya berbicara bila perangkat menyediakan suara Indonesia lokal.
+5. **Ekspor video WebM** merekam animasi dan caption secara lokal. Hasil WebM senyap tersimpan ke Downloads; tombol ini tidak mengirim apa pun.
+6. Untuk ganti cerita, unggah file JSON berformat `script-v0`. Format ini tetap satu-satunya kontrak mesin↔gaya.
 
-1. Ketuk **Raw**. Jika Chrome menampilkan source/kode, buka menu **⋮ → Download** dan pastikan berkas berakhiran `.html`.
-2. Buka **Files/File Manager → Downloads**, ketuk `scene-001-preview.html`, lalu pilih Chrome.
-3. Tekan **Putar adegan 3D** untuk memainkan adegan 12 detik. Tombol caption berjalan tanpa suara.
-4. Untuk TTS, pilih suara Indonesia lokal yang tersedia untuk Sari dan Bima, lalu tekan **Putar + suara lokal**. Jika daftar kosong, mode tanpa suara tetap bisa diputar; jangan pasang layanan berbayar.
-
-## Yang benar-benar diuji dan batasnya
-
-Preview menggunakan geometri WebGL 3D prosedural dan dirender saat berjalan di browser, dengan cut kamera serta dialog/caption pada 0,5 s, 4,2 s, dan 8,3 s. Uji browser desktop otomatis menyelesaikan siklus 12 detik dan memeriksa ketiga dialog; perangkat uji tidak menyediakan suara Indonesia lokal. Itu bukan bukti performa atau ketersediaan suara pada HP. Adegan ini **bukan video MP4** dan belum setara karakter 3D produksi; evaluasi wajah/geraknya tetap perlu dilakukan di HP.
-
-File tidak memakai aset, API, atau hosting eksternal; tidak ada video/audio yang diunggah atau diposting. Jika WebGL tidak tersedia, tombol tampilkan pesan dan scene tidak dapat diputar di browser tersebut.
+Bundel mandiri, tanpa server, login tambahan, API, aset web, upload, hosting, atau posting. File memakai WebGL/Three.js yang dikemas di dalamnya. TTS tidak ikut video. Performa tergantung kemampuan grafis/perangkat; tidak perlu mengulang uji HP yang sama sebagai syarat untuk membangun mesin berikutnya.

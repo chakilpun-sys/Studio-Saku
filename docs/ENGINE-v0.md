@@ -1,0 +1,35 @@
+# Mesin Adegan Lokal v0
+
+## Batas kontrak
+
+```text
+scene-v0 JSON --(hanya kontrak script-v0)--> mesin + Romance Toon 1
+mesin --(video final + caption teks saja)--> target posting (belum diaktifkan)
+```
+
+Naskah memegang cerita, tokoh, blocking, waktu dialog, dan mood. Gaya tidak menambah field pada naskah; ia memetakan dua urutan tokoh ke desain visual sendiri. Tidak ada target/akun posting di mesin. Season 1 sudah punya outline 20 episode di Gudang sebelum episode penuh; cuplikan proof ini tidak mengubah outline atau berarti lima gaya telah dibangun.
+
+## Modul
+
+- `contracts/script-v0.schema.json`: sumber kontrak tunggal.
+- `fixtures/contract-example.json`: contoh netral publik; naskah cerita proof tetap berada di Gudang privat.
+- `src/validate_scene.py`: validator Python standar untuk pemeriksaan awal.
+- `src/machine/scene-engine.js`: membaca script-v0, membangun set, kamera, animasi berdasarkan waktu, caption, dan canvas 9:16. Shot dan perubahan tokoh digerakkan waktu cerita; halaman tidak menghubungi jaringan.
+- `src/styles/romance-toon-v1.js`: model prosedural baru untuk siswa SMA, seragam sekolah, rambut/wajah, ekspresi dan gerak kecil. Tidak memakai mesh, tekstur, nama, warna pakaian, atau isi adegan V8.
+- `src/mobile-studio.template.html` + `src/styles/mobile-studio.css`: UI lokal untuk memilih naskah, memutar dan mengunduh WebM.
+- `vendor/three.min.js`: Three.js 0.149.0 lokal, lisensi MIT di sampingnya. Bukan API/layanan.
+- `tools/build_mobile_studio.py`: menghasilkan HTML mandiri yang disimpan di Gudang privat.
+
+## Catatan artistik dari V8, bukan penyalinan konten
+
+Dipakai sebagai inspirasi umum: portrait 9:16; material toon lembut dan warna hangat; wajah besar dengan mata/mulut yang mudah dibaca; potong antara two-shot dan close-up; dialog tertahan dengan caption tebal ber-outline. Di Studio Saku, tempat diganti koridor sekolah seusai hujan, model dan seragam dirancang baru, blocking memberi jarak sopan, serta dialog adalah cerita kita sendiri.
+
+## Batas tahap
+
+- Satu gaya saja, belum pipeline lima gaya.
+- Model 3D prosedural, belum mesh karakter produksi dengan rig tulang/face blendshape.
+- Suara lokal bergantung browser/perangkat dan tidak masuk WebM.
+- WebM 720×1280, tanpa audio. MP4/H.264 belum dibangun karena encoding on-device tambahan belum dipastikan cocok HP/gratis.
+- Ekspor di browser software dapat menurunkan fps; lihat `EXPORT-STATUS.md`.
+
+Semua fitur yang membutuhkan layanan/kuota/izin baru ditahan. Tidak memakai key Gemini/V8.

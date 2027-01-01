@@ -1,0 +1,96 @@
+/* Script-v0 -> deterministic local scene runtime. No network calls, APIs or posting. */
+(function(root){
+'use strict';
+const T=root.THREE;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+function validate(s){
+  const errors=[]; if(!s||typeof s!=='object'||Array.isArray(s))return ['naskah harus berupa objek JSON'];
+  const required=['contract_version','scene_id','episode','duration_seconds','setting','characters','blocking','lines'];
+  if(Object.keys(s).some(k=>!required.includes(k))||required.some(k=>!(k in s)))errors.push('kunci naskah harus persis sesuai script-v0');
+  if(s.contract_version!=='0.1')errors.push('contract_version harus 0.1');
+  if(!Number.isFinite(s.duration_seconds)||s.duration_seconds<10||s.duration_seconds>15)errors.push('durasi harus 10–15 detik');
+  if(!Array.isArray(s.characters)||s.characters.length!==2)errors.push('harus tepat dua tokoh');
+  if(!Array.isArray(s.lines)||s.lines.length<2)errors.push('minimal dua cue dialog');
+  if(!s.episode||Object.keys(s.episode).sort().join('|')!=='episode|narrator_pov|season'||!['girl','boy'].includes(s.episode.narrator_pov)||!Number.isInteger(s.episode.season)||s.episode.season<1||!Number.isInteger(s.episode.episode)||s.episode.episode<1||s.episode.episode>30)errors.push('episode atau POV tidak sah');
+  if(typeof s.scene_id!=='string'||!s.scene_id.trim()||typeof s.setting!=='string'||!s.setting.trim()||typeof s.blocking!=='string'||!s.blocking.trim())errors.push('scene_id, setting, dan blocking wajib terisi');
+  const chars=Array.isArray(s.characters)?s.characters:[], ids=chars.map(c=>c&&c.id);
+  if(new Set(ids).size!==2||ids.some(id=>typeof id!=='string'||!id.trim()))errors.push('ID tokoh harus unik dan terisi');
+  chars.forEach((c,i)=>{if(!c||Object.keys(c).sort().join('|')!=='id|name|role|voice_hint'||!c.name||!c.role||c.voice_hint!=='device-choice')errors.push('data tokoh '+(i+1)+' tidak sesuai script-v0')});
+  let last=-1;const spoken=new Set();
+  (Array.isArray(s.lines)?s.lines:[]).forEach((l,i)=>{if(!l||Object.keys(l).sort().join('|')!=='end_second|mood|speaker_id|start_second|text'||!ids.includes(l.speaker_id)||!Number.isFinite(l.start_second)||!Number.isFinite(l.end_second)||l.start_second<last||l.start_second>=l.end_second||l.end_second>s.duration_seconds||!String(l.text||'').trim()||!['neutral','shy','hopeful','sad'].includes(l.mood)){errors.push('cue '+(i+1)+' tidak sah atau bertumpuk')}else{last=l.end_second;spoken.add(l.speaker_id)}});
+  if(ids.some(id=>!spoken.has(id)))errors.push('kedua tokoh harus berbicara');
+  return errors;
+}
+function makeRoom(scene){
+  const T=window.THREE,group=new T.Group();
+  const material=(color,roughness=.75,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
+  const box=(w,h,d,color,x,y,z,roughness=.8)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),material(color,roughness));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m};
+  const floor=new T.Mesh(new T.PlaneGeometry(12,14),material('#a48d6e',.48));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.03,-1);floor.receiveShadow=true;group.add(floor);
+  box(7,5,.18,'#ddc18f',0,2.45,-3.9);box(.18,5,8,'#b5a17e',-3.5,2.45,-.2);box(.18,5,8,'#c8b28b',3.5,2.45,-.2);
+  // Rain-dimmed windows and a corridor perspective, with simple actual 3D architecture.
+  for(let i=0;i<3;i++){
+    const z=-3.79, x=-2.25+i*1.5;
+    box(1.28,1.75,.045,'#5e9ca7',x,2.9,z,.25);box(1.34,.09,.08,'#efe5d2',x,2.9,z+.04);box(.08,1.82,.08,'#efe5d2',x,2.9,z+.04);
+    box(.025,1.62,.03,'#d9e1db',x,2.9,z+.09,.2);
+  }
+  for(let i=0;i<5;i++){
+    const z=-2.8+i*1.35; box(.04,1.35,.82,'#a99272',-3.37,1.55,z);box(.04,1.35,.82,'#a99272',3.37,1.55,z);
+  }
+  // Warm ceiling lights, dark framing and rain streaks outside the glass.
+  for(let i=0;i<3;i++){const z=-3.1+i*2.05;const lamp=box(.72,.06,.26,'#ffdda2',0,4.65,z,.2);lamp.material=new T.MeshBasicMaterial({color:'#ffe3b1'})}
+  const rainMat=new T.MeshBasicMaterial({color:'#d8e8e9',transparent:true,opacity:.55});
+  for(let i=0;i<22;i++){const r=new T.Mesh(new T.BoxGeometry(.012,.16+(i%3)*.06,.012),rainMat);r.position.set(-2.95+(i%11)*.58,2.05+Math.floor(i/11)*.72,-3.72);r.userData.rain=i;group.add(r)}
+  // Soft colored reflection pools add warmth without image textures or external files.
+  const puddleMat=new T.MeshBasicMaterial({color:'#deba85',transparent:true,opacity:.15,side:T.DoubleSide});
+  for(let i=0;i<4;i++){const p=new T.Mesh(new T.CircleGeometry(.42+i*.08,24),puddleMat);p.rotation.x=-Math.PI/2;p.scale.set(1.5,.36,1);p.position.set(-1.4+i*.92,.005,-1.25+i*.34);group.add(p)}
+  return group;
+}
+function wrapWords(ctx,text,maxWidth){const words=String(text).toUpperCase().split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines.slice(0,3)}
+function create(canvas,scene,ui){
+  const W=720,H=1280,RENDER_W=540,RENDER_H=960,renderer=new T.WebGLRenderer({canvas:ui.glCanvas,antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
+  renderer.setPixelRatio(1);renderer.setSize(RENDER_W,RENDER_H,false);renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+  const world=new T.Scene();world.background=new T.Color('#b4a38d');world.fog=new T.Fog('#b8aa97',8,17);
+  const camera=new T.PerspectiveCamera(34,W/H,.1,50);camera.position.set(0,1.7,7);camera.lookAt(0,1.3,0);
+  const hemi=new T.HemisphereLight('#fff0dc','#55483b',1.2);world.add(hemi);
+  const key=new T.DirectionalLight('#ffe5bd',2.0);key.position.set(-3.5,6.7,5);key.castShadow=false;world.add(key);
+  const rim=new T.DirectionalLight('#a8c8d8',.75);rim.position.set(3,4,-4);world.add(rim);
+  world.add(makeRoom(scene));
+  const actors=scene.characters.map((c,i)=>window.RomanceToonV1.makeCharacter(c,i));actors.forEach(a=>world.add(a));
+  // contact shadows on floor for the two students
+  const shMat=new T.MeshBasicMaterial({color:'#262323',transparent:true,opacity:.22,depthWrite:false});
+  for(const a of actors){const sh=new T.Mesh(new T.CircleGeometry(.46,24),shMat);sh.rotation.x=-Math.PI/2;sh.position.set(a.position.x,.015,.06);sh.scale.set(1.3,.55,1);world.add(sh)}
+  const ctx=canvas.getContext('2d',{alpha:false});canvas.width=W;canvas.height=H;
+  const student=scene.characters;
+  function activeLine(t){return scene.lines.find(l=>t>=l.start_second&&t<l.end_second)||null}
+  function moodFor(i,t){const l=activeLine(t);return l&&l.speaker_id===student[i].id?l.mood:(i===0?'shy':'hopeful')}
+  function drawOverlay(t){
+    ctx.clearRect(0,0,W,H);ctx.drawImage(ui.glCanvas,0,0,W,H);
+    const fade=clamp(1-t/.6,0,1);if(fade>0){ctx.fillStyle=`rgba(16,22,31,${fade*.22})`;ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#f7e6c8';ctx.font='700 20px system-ui';ctx.fillText('STUDIO SAKU · SCENE 001',W/2,84);ctx.font='600 42px Georgia';ctx.fillStyle='#fff9ec';ctx.fillText('HALAMAN BERTANDA',W/2,150);ctx.font='500 20px system-ui';ctx.fillStyle='#f0d8aa';ctx.fillText('SETELAH HUJAN · KORIDOR SEKOLAH',W/2,190)}
+    const line=activeLine(t);const pad=54, base=H-212;
+    const grad=ctx.createLinearGradient(0,H-360,0,H);grad.addColorStop(0,'rgba(12,17,25,0)');grad.addColorStop(.35,'rgba(12,17,25,.82)');grad.addColorStop(1,'rgba(12,17,25,.96)');ctx.fillStyle=grad;ctx.fillRect(0,H-360,W,360);
+    ctx.textAlign='center';ctx.lineJoin='round';
+    if(line){const i=student.findIndex(c=>c.id===line.speaker_id),name=student[i].name.toUpperCase();ctx.font='800 22px system-ui';ctx.lineWidth=5;ctx.strokeStyle='rgba(14,15,20,.9)';ctx.strokeText(name,W/2,H-250);ctx.fillStyle='#f2cf8e';ctx.fillText(name,W/2,H-250);ctx.font='800 35px system-ui';const lines=wrapWords(ctx,line.text,W-pad*2);const startY=base-(lines.length-1)*42;lines.forEach((txt,j)=>{ctx.lineWidth=8;ctx.strokeStyle='rgba(9,11,15,.96)';ctx.strokeText(txt,W/2,startY+j*46);ctx.fillStyle='#fffaf1';ctx.fillText(txt,W/2,startY+j*46)});
+    } else {ctx.font='700 22px system-ui';ctx.fillStyle='#f1debd';ctx.fillText('HENING SEBENTAR, SEBELUM MEREKA BERANI',W/2,H-244)}
+    ctx.font='700 18px system-ui';ctx.fillStyle='#f2d49f';ctx.textAlign='left';ctx.fillText(scene.setting.toUpperCase(),pad,62);
+    const progress=clamp(t/scene.duration_seconds,0,1);ctx.fillStyle='rgba(255,255,255,.24)';ctx.fillRect(0,0,W,5);ctx.fillStyle='#f0c987';ctx.fillRect(0,0,W*progress,5);
+    ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='600 18px system-ui';ctx.fillText(`${t.toFixed(1)} / ${scene.duration_seconds.toFixed(0)} s`,W-pad,62);
+  }
+  function shot(t,line){
+    let pos=new T.Vector3(0,1.72,7),target=new T.Vector3(0,1.26,0),fov=34;
+    if(line){const idx=student.findIndex(c=>c.id===line.speaker_id);const x=idx===0?-.72:.72;pos.set(idx===0?-1.16:1.16,1.95,3.25);target.set(x,1.77,0);fov=34}
+    // Brief two-shot bridges between dialogue turns; otherwise hold on the active speaker.
+    const inBridge=scene.lines.some((l,i)=>i<scene.lines.length-1&&t>=l.end_second&&t<scene.lines[i+1].start_second);
+    if(inBridge){pos.set(0,1.65,6.25);target.set(0,1.28,0);fov=36}
+    if(t<.45||t>scene.duration_seconds-.45){pos.set(0,1.7,7.0);target.set(0,1.28,0);fov=35}
+    camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);
+  }
+  function renderAt(t){t=clamp(t,0,scene.duration_seconds);const line=activeLine(t);actors.forEach((a,i)=>{window.RomanceToonV1.updateCharacter(a,t,moodFor(i,t),!!line&&line.speaker_id===student[i].id);a.position.y=.015+Math.sin(t*2+i)*.008});
+    const room=world.children.find(o=>o.userData.rain!==undefined); world.traverse(o=>{if(o.userData&&o.userData.rain!==undefined)o.position.y=2.05+Math.floor(o.userData.rain/11)*.72+Math.sin(t*2.8+o.userData.rain)*.025});
+    shot(t,line);renderer.render(world,camera);drawOverlay(t);return line;
+  }
+  function destroy(){renderer.dispose();}
+  return {renderAt,activeLine,destroy,duration:scene.duration_seconds,width:W,height:H};
+}
+root.SceneMachine={validate,create};
+})(window);
